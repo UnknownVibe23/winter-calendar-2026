@@ -3,13 +3,32 @@ import path from 'node:path';
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 import { base64ToBytes } from './base64';
-import type { Bundle } from './content';
+import type { Bundle, Content } from './content';
 import { DecryptError, decryptBundle, deriveKeyBits } from './crypto';
 
 const root = process.cwd();
 const bundle = JSON.parse(
   readFileSync(path.join(root, 'public', 'content.enc'), 'utf8'),
 ) as Bundle;
+
+const DUMMY_NAME = 'tester';
+const DUMMY_PASSWORD = 'schnee123';
+
+type DummyPairAttempt = { decrypted: Content } | { rejectedWith: unknown };
+
+async function attemptDummyPair(): Promise<DummyPairAttempt> {
+  const keyBits = await deriveKeyBits(
+    DUMMY_NAME,
+    DUMMY_PASSWORD,
+    base64ToBytes(bundle.salt),
+    bundle.iter,
+  );
+  try {
+    return { decrypted: await decryptBundle(bundle, keyBits) };
+  } catch (error) {
+    return { rejectedWith: error };
+  }
+}
 
 describe('public/content.enc', () => {
   it('parses as a v1 bundle with the expected algorithm and iteration count', () => {
@@ -24,17 +43,25 @@ describe('public/content.enc', () => {
     expect(base64ToBytes(bundle.ct).length).toBeGreaterThan(0);
   });
 
-  it('decrypts with the dummy pair tester / schnee123 into the name-free schema', async () => {
-    const keyBits = await deriveKeyBits('tester', 'schnee123', base64ToBytes(bundle.salt), bundle.iter);
-    const content = await decryptBundle(bundle, keyBits);
+  it('decrypts with the dummy pair tester / schnee123 into the name-free schema when the committed bundle is the placeholder, and is rejected by the finalized real bundle', async () => {
+    const attempt = await attemptDummyPair();
+    if ('rejectedWith' in attempt) {
+      expect(attempt.rejectedWith).toBeInstanceOf(DecryptError);
+      return;
+    }
+    const content = attempt.decrypted;
     expect(content.v).toBe(1);
     expect('name' in content).toBe(false);
     expect('greeting' in content).toBe(false);
   });
 
-  it('contains 24 doors numbered 1..24, each with a photo and a 320x320 JPEG thumbnail', async () => {
-    const keyBits = await deriveKeyBits('tester', 'schnee123', base64ToBytes(bundle.salt), bundle.iter);
-    const content = await decryptBundle(bundle, keyBits);
+  it('contains 24 doors numbered 1..24, each with a photo and a 320x320 JPEG thumbnail, when the committed bundle is the placeholder (the finalized real bundle rejects the dummy pair; its schema contract is covered by encode.test.ts)', async () => {
+    const attempt = await attemptDummyPair();
+    if ('rejectedWith' in attempt) {
+      expect(attempt.rejectedWith).toBeInstanceOf(DecryptError);
+      return;
+    }
+    const content = attempt.decrypted;
     expect(content.doors).toHaveLength(24);
     expect(content.doors.map((door) => door.n)).toEqual(
       Array.from({ length: 24 }, (_, index) => index + 1),

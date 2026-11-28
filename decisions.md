@@ -1739,4 +1739,26 @@
 - **Context:** WC-09 — known GitHub Actions bug (public since 2026-11-25): actions/deploy-pages@v4 queries the run's artifacts immediately after upload-pages-artifact, but the artifact API propagates uploads with a delay, so deploys fail with "No artifacts named 'github-pages' were found" (PR #10's deploy hit this twice even though the artifact was verifiably uploaded, 776 KB, digest present).
   **Decision:** in `.github/workflows/deploy.yml` the "Deploy to Pages" step passes `error_count: 120` to actions/deploy-pages@v4; with the default `reporting_interval` of 5000 ms that is a ~10 min polling budget, matching the action's default `timeout` of 600000 ms, so the action retries until the artifact becomes visible. Nothing else in the workflow changes (same action version, no sleep steps, no restructuring).
   **Alternatives considered:** a sleep step between upload and deploy (rejected: excluded by the card and it would not use the action's own retry loop); raising `timeout` alone (rejected: `error_count` is the retry budget for the artifact-visibility poll); a different action version (rejected: card pins v4).
-  **Decided-by:** planner. **Status:** Proposed in PR #11
+  **Decided-by:** planner. **Status:** Accepted in PR #11
+- **Context:** WC-10 — after the 2026-11-28 finalization the committed
+  `public/content.enc` is the real encrypted bundle, so the two
+  dummy-pair decryption tests in `src/bundle.test.ts` fail on main.
+  **Decision:** the committed-bundle test group in `src/bundle.test.ts`
+  is state-aware. The v1 header / algorithm / iteration-count test and
+  the base64 field-length test (16-byte salt, 12-byte iv, non-empty
+  ciphertext) stay unconditional — they hold in both repo states. Each
+  of the two dummy-pair tests first attempts decryption with
+  tester/schnee123: on a placeholder committed bundle it runs the full
+  existing schema assertions unchanged; on the finalized real bundle
+  it asserts that the dummy pair is rejected with `DecryptError` and
+  skips the schema assertions, because the schema contract stays fully
+  covered by `src/encode.test.ts`, which generates its own placeholder
+  bundle. The wrong-password and wrong-name rejection tests are
+  unchanged. Ciphertext-only work: the real bundle is never decrypted,
+  no real pair appears anywhere, and no bundle bytes are logged.
+  **Alternatives considered:** deleting the two tests (rejected: loses
+  placeholder-era coverage); committing a second placeholder bundle for
+  the tests (rejected: scope limit is `src/bundle.test.ts` only, and it
+  would duplicate the `encode.test.ts` coverage); decrypting the real
+  bundle in tests (rejected: hard rule). **Decided-by:** coding-agent.
+  **Status:** Proposed in PR #12
