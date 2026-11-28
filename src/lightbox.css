@@ -23,7 +23,8 @@
 }
 
 .lightbox-header {
-  margin: 0 44px 12px 0;
+  margin: 0 0 12px;
+  padding: 0 44px;
   font-family: var(--font-display);
   font-size: 1.25rem;
   font-weight: 700;

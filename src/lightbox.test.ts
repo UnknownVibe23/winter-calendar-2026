@@ -319,6 +319,21 @@ describe('lightbox text alignment (src/lightbox.css)', () => {
     expect(ruleBody('.lightbox-text')).toMatch(/text-align:\s*center/);
   });
 
+  it('centers the door title across the FULL lightbox width (symmetric gutters, no asymmetric margin)', () => {
+    const header = ruleBody('.lightbox-header');
+    const padding = /padding:\s*([^;]+);/.exec(header)?.[1].trim();
+    expect(padding).toBe('0 44px');
+    const margin = /margin:\s*([^;]+);/.exec(header)?.[1].trim();
+    expect(margin).toBe('0 0 12px');
+  });
+
+  it('keeps the close button positioned independently of the title flow', () => {
+    const close = ruleBody('.lightbox-close');
+    expect(close).toMatch(/position:\s*absolute/);
+    expect(close).toMatch(/top:\s*8px/);
+    expect(close).toMatch(/right:\s*8px/);
+  });
+
   it('keeps the rest of the lightbox card at its current alignment', () => {
     expect(ruleBody('.lightbox')).not.toMatch(/text-align/);
     expect(ruleBody('.lightbox-photo')).not.toMatch(/text-align/);
