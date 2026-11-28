@@ -1697,7 +1697,7 @@
   stays the language-neutral mm:ss countdown.
   **Alternatives considered:** keeping the English UI (rejected by the
   2026-11-28 ruling); translating door content as well (rejected: content
-  is data). **Decided-by:** planner. **Status:** Proposed in PR #10
+  is data). **Decided-by:** planner. **Status:** Accepted in PR #10
 - **Context:** WC-08 item 1 — horizontal alignment of the lightbox texts.
   **Decision:** `.lightbox-header` keeps its existing `text-align: center`
   and `.lightbox-text` gains `text-align: center` in `src/lightbox.css`;
@@ -1708,7 +1708,7 @@
   **Alternatives considered:** centering via inline styles in
   `lightbox.ts` (rejected: styling stays in the stylesheet); centering the
   whole card (rejected: outside the card's scope). **Decided-by:**
-  coding-agent. **Status:** Proposed in PR #10
+  coding-agent. **Status:** Accepted in PR #10
 - **Context:** WC-08 German UI pass — wording for strings the card's
   glossary does not fix, the lightbox date format, the lockout surface,
   and display-font umlaut coverage.
@@ -1735,4 +1735,8 @@
   transliteration) was needed.
   **Alternatives considered:** transliteration (ae/oe/ue/ss) or rewording
   to avoid umlauts — not needed, the display font covers them.
-  **Decided-by:** coding-agent. **Status:** Proposed in PR #10
+  **Decided-by:** coding-agent. **Status:** Accepted in PR #10
+- **Context:** WC-09 — known GitHub Actions bug (public since 2026-11-25): actions/deploy-pages@v4 queries the run's artifacts immediately after upload-pages-artifact, but the artifact API propagates uploads with a delay, so deploys fail with "No artifacts named 'github-pages' were found" (PR #10's deploy hit this twice even though the artifact was verifiably uploaded, 776 KB, digest present).
+  **Decision:** in `.github/workflows/deploy.yml` the "Deploy to Pages" step passes `error_count: 120` to actions/deploy-pages@v4; with the default `reporting_interval` of 5000 ms that is a ~10 min polling budget, matching the action's default `timeout` of 600000 ms, so the action retries until the artifact becomes visible. Nothing else in the workflow changes (same action version, no sleep steps, no restructuring).
+  **Alternatives considered:** a sleep step between upload and deploy (rejected: excluded by the card and it would not use the action's own retry loop); raising `timeout` alone (rejected: `error_count` is the retry budget for the artifact-visibility poll); a different action version (rejected: card pins v4).
+  **Decided-by:** planner. **Status:** Proposed in PR #11
