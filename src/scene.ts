@@ -525,14 +525,17 @@ function stage13FireGlows(): SVGGElement {
 }
 
 /**
- * Mantelpiece with a clearly legible standing Saltire flag on its right end.
+ * Mantelpiece with a clearly legible standing Saltire flag on its right end
+ * (WC-06T10: scaled ~1.6x — pole 3x44 based on the mantel top, flag field
+ * 23x17, cream diagonals at stroke-width 3; the flag group may overlap the
+ * wall picture's right edge region only, left edge >= 330).
  */
 function stage14Mantelpiece(): SVGGElement {
   const saltire = group([
-    rect(334, 74, 2, 28, WOOD_DARK),
-    rect(336.5, 74, 14, 10, SALTIRE_BLUE, { rx: 1 }),
-    svgEl('path', { d: 'M337.3 74.8 L349.7 83.2', stroke: CREAM, 'stroke-width': 2, fill: 'none' }),
-    svgEl('path', { d: 'M349.7 74.8 L337.3 83.2', stroke: CREAM, 'stroke-width': 2, fill: 'none' }),
+    rect(330, 58, 3, 44, WOOD_DARK),
+    rect(333, 58, 23, 17, SALTIRE_BLUE, { rx: 1.6 }),
+    svgEl('path', { d: 'M334.8 59.8 L354.2 73.2', stroke: CREAM, 'stroke-width': 3, fill: 'none' }),
+    svgEl('path', { d: 'M354.2 59.8 L334.8 73.2', stroke: CREAM, 'stroke-width': 3, fill: 'none' }),
   ]);
   saltire.classList.add('scene-saltire');
   return group([rect(228, MANTEL_TOP, 124, 12, WOOD), rect(228, MANTEL_TOP, 124, 3, WOOD_LIGHT), saltire]);
@@ -716,15 +719,16 @@ function stocking(x: number, fill: string, label: string, withPaw: boolean): SVG
 }
 
 /**
- * The three mantel stockings (labels M / M / N with paw print) as ONE
- * calendar-date item (Dec 16): they appear together and hang on the mantel
- * in the same spots and draw order as before.
+ * The three mantel stockings (labels M / N with paw print / M, WC-06T10
+ * reorder: the paw stocking hangs in the middle slot) as ONE calendar-date
+ * item (Dec 16): they appear together and hang on the mantel in the same
+ * spots and draw order as before.
  */
 function stockingsItem(): SVGGElement {
   const g = group([
     stocking(244, RED, 'M', false),
-    stocking(268, PINE, 'M', false),
-    stocking(292, RED, 'N', true),
+    stocking(268, RED, 'N', true),
+    stocking(292, PINE, 'M', false),
   ]);
   g.classList.add('scene-stockings');
   g.dataset.item = 'stockings';

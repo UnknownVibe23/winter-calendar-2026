@@ -1222,31 +1222,80 @@ describe('v2 scalloped spruce tree — calendar item from Dec 1, night-graded, c
 });
 
 describe('Scottish accents, mug and thistle placement', () => {
-  it('stands a clearly legible, bigger Saltire flag on the right end of the mantelpiece (stage 14)', () => {
+  it('stands a clearly legible, larger Saltire flag on the right end of the mantelpiece (stage 14, WC-06T10: ~1.6x)', () => {
     const scene = renderScene(new Set(), DEC_10);
     const stage14 = scene.querySelector<SVGGElement>('g.scene-stage[data-stage="14"]');
     const saltire = stage14?.querySelector<SVGGElement>('g.scene-saltire');
     expect(saltire).not.toBeNull();
     const flag = saltire?.querySelector<SVGRectElement>('rect[fill="#1d4f91"]');
     expect(flag).not.toBeNull();
-    expect(Number(flag?.getAttribute('width'))).toBeGreaterThanOrEqual(12);
-    expect(Number(flag?.getAttribute('height'))).toBeGreaterThanOrEqual(8);
+    // WC-06T10 pinned geometry: field >= 22 x 16, flag top y >= 58, diagonals stroke >= 2.5
+    expect(Number(flag?.getAttribute('width'))).toBeGreaterThanOrEqual(22);
+    expect(Number(flag?.getAttribute('height'))).toBeGreaterThanOrEqual(16);
+    expect(Number(flag?.getAttribute('y'))).toBeGreaterThanOrEqual(58);
     const diagonals = Array.from(saltire?.querySelectorAll('path') ?? []);
     expect(diagonals).toHaveLength(2);
     for (const diagonal of diagonals) {
       expect(diagonal.getAttribute('stroke')).toBe('#f3e2c3');
-      expect(Number(diagonal.getAttribute('stroke-width'))).toBeGreaterThanOrEqual(1.8);
+      expect(Number(diagonal.getAttribute('stroke-width'))).toBeGreaterThanOrEqual(2.5);
     }
     const mantel = stage14?.querySelector<SVGRectElement>('rect');
     const mantelY = Number(mantel?.getAttribute('y'));
     const mantelX = Number(mantel?.getAttribute('x'));
-    const mantelW = Number(mantel?.getAttribute('width'));
     const pole = saltire?.querySelector<SVGRectElement>('rect:not([fill="#1d4f91"])');
+    // pole >= 34 tall with its base resting on the mantel top
+    expect(Number(pole?.getAttribute('height'))).toBeGreaterThanOrEqual(34);
     expect(Number(pole?.getAttribute('y')) + Number(pole?.getAttribute('height'))).toBe(mantelY);
     expect(Number(flag?.getAttribute('x'))).toBeGreaterThanOrEqual(mantelX);
-    expect(Number(flag?.getAttribute('x')) + Number(flag?.getAttribute('width'))).toBeLessThanOrEqual(
-      mantelX + mantelW,
+    expect(Number(pole?.getAttribute('x'))).toBeGreaterThanOrEqual(mantelX);
+    // WC-06T10 relaxed picture rule: whole flag bbox right edge <= 356, left edge >= 330, top >= 58
+    const saltireBox = bboxOf(Array.from(saltire?.querySelectorAll('rect, path') ?? []));
+    expect(saltireBox.maxX).toBeLessThanOrEqual(356);
+    expect(saltireBox.minX).toBeGreaterThanOrEqual(330);
+    expect(saltireBox.minY).toBeGreaterThanOrEqual(58);
+    // z-order: the saltire renders in front of the wall picture
+    const picture = scene.querySelector<SVGGElement>('g.scene-picture');
+    expect(picture).not.toBeNull();
+    expect(
+      (picture as unknown as Node).compareDocumentPosition(saltire as unknown as Node) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it('keeps >= 6 units clearance from every OTHER neighbor at final state and overlaps only the wall picture right-edge region (WC-06T10)', () => {
+    const scene = renderScene(allOpened(), DEC_24);
+    const saltireBox = bboxOf(Array.from(scene.querySelectorAll('g.scene-saltire rect, g.scene-saltire path')));
+    const neighbors: Array<[string, Box]> = [];
+    const chain = scene.querySelector<SVGGElement>('g.scene-bulb-chain');
+    expect(chain).not.toBeNull();
+    neighbors.push(['wall garland', bboxOf(Array.from(chain?.querySelectorAll('rect, circle, line, path') ?? []))]);
+    const wreath = scene.querySelector<SVGGElement>('g.scene-wreath');
+    expect(wreath).not.toBeNull();
+    neighbors.push(['wreath', bboxOf(Array.from(wreath?.querySelectorAll('rect, circle, ellipse, path') ?? []))]);
+    const stockings = scene.querySelector<SVGGElement>('g.scene-stockings');
+    expect(stockings).not.toBeNull();
+    neighbors.push(['stockings', bboxOf(Array.from(stockings?.querySelectorAll('rect, circle, ellipse') ?? []))]);
+    for (const curtain of Array.from(scene.querySelectorAll<SVGGElement>('g.scene-curtain'))) {
+      neighbors.push(['curtain', bboxOf(Array.from(curtain.querySelectorAll('rect, line')))]);
+    }
+    const thistle = scene.querySelector<SVGGElement>('g.scene-stage[data-stage="19"]');
+    expect(thistle).not.toBeNull();
+    neighbors.push(['thistle vase (mantel item)', bboxOf(Array.from(thistle?.querySelectorAll('rect, ellipse, path') ?? []))]);
+    const stage15 = scene.querySelector<SVGGElement>('g.scene-stage[data-stage="15"]');
+    expect(stage15).not.toBeNull();
+    const mantelGarlandBits = Array.from(stage15?.children ?? []).filter((el) => el.tagName !== 'g');
+    neighbors.push(['mantel garland (mantel item)', bboxOf(mantelGarlandBits)]);
+    for (const [name, box] of neighbors) {
+      const dx = Math.max(box.minX - saltireBox.maxX, saltireBox.minX - box.maxX, 0);
+      const dy = Math.max(box.minY - saltireBox.maxY, saltireBox.minY - box.maxY, 0);
+      expect(Math.hypot(dx, dy) >= 6, name).toBe(true);
+    }
+    // wall picture: overlap allowed only in its right edge region (flag bbox left >= 330; picture right edge 340 -> at most 10 units covered)
+    const pictureBox = bboxOf(
+      Array.from(scene.querySelectorAll('g.scene-picture rect, g.scene-picture polygon, g.scene-picture ellipse')),
     );
+    expect(saltireBox.minX).toBeGreaterThanOrEqual(330);
+    expect(Math.min(pictureBox.maxX, saltireBox.maxX) - saltireBox.minX).toBeLessThanOrEqual(10);
   });
 
   it('places the v2 Highland-cow figurine on the shelf board (stage 18), next to the book, in the same placement zone', () => {
@@ -1560,7 +1609,7 @@ describe('growing gift pile under the tree (every third opened door)', () => {
 });
 
 describe('three stockings with labels on the mantel — calendar item Dec 16 gated on stage 14 (stages 16/17 freed)', () => {
-  it('hangs all three stockings together (labels M / M / N with paw print) at date >= Dec 16 with >= 14 doors opened, not in any stage, absent otherwise', () => {
+  it('hangs all three stockings together (labels M / N with paw print / M, WC-06T10 reorder) at date >= Dec 16 with >= 14 doors opened, not in any stage, absent otherwise', () => {
     for (const date of [NOV_28, NOV_29, DEC_1, DEC_15]) {
       const scene = renderScene(allOpened(), date);
       expect(scene.querySelector('g.scene-stockings')).toBeNull();
@@ -1578,7 +1627,7 @@ describe('three stockings with labels on the mantel — calendar item Dec 16 gat
     expect(item?.closest('g.scene-stage')).toBeNull();
     const stockings = Array.from(at16.querySelectorAll<SVGGElement>('g.scene-stocking'));
     expect(stockings).toHaveLength(3);
-    expect(stockings.map((s) => s.dataset.label)).toEqual(['M', 'M', 'N']);
+    expect(stockings.map((s) => s.dataset.label)).toEqual(['M', 'N', 'M']);
     // stages 16/17 no longer carry stockings (robin + radio live there)
     expect(
       at16.querySelector('g.scene-stage[data-stage="16"]')?.querySelectorAll('g.scene-stocking'),
@@ -1589,10 +1638,18 @@ describe('three stockings with labels on the mantel — calendar item Dec 16 gat
     const labels = stockings.map(
       (s) => s.querySelector('text.scene-stocking-label')?.textContent,
     );
-    expect(labels).toEqual(['M', 'M', 'N']);
+    expect(labels).toEqual(['M', 'N', 'M']);
     const pawStockings = stockings.filter((s) => s.querySelector('g.scene-paw-print') !== null);
     expect(pawStockings).toHaveLength(1);
     expect(pawStockings[0].dataset.label).toBe('N');
+    // WC-06T10 pinned left-to-right hanging order: M, N+paw, M (paw stocking in the middle slot)
+    const leftToRight = [...stockings].sort(
+      (a, b) =>
+        bboxOf(Array.from(a.querySelectorAll('rect, circle, ellipse'))).minX -
+        bboxOf(Array.from(b.querySelectorAll('rect, circle, ellipse'))).minX,
+    );
+    expect(leftToRight.map((s) => s.dataset.label)).toEqual(['M', 'N', 'M']);
+    expect(leftToRight[1].querySelector('g.scene-paw-print')).not.toBeNull();
     const paw = pawStockings[0].querySelector<SVGGElement>('g.scene-paw-print');
     expect(paw?.querySelectorAll('circle.scene-paw-toe')).toHaveLength(4);
     expect(paw?.querySelector('ellipse.scene-paw-pad')).not.toBeNull();
