@@ -1675,3 +1675,14 @@
   erase. **Alternatives considered:** keeping `PALETTE[(n-1)%5]` (rejected:
   vertical neighbors in the rendered grid repeated tints). **Decided-by:**
   planner. **Status:** Accepted in PR #8
+- **Context:** the WC-SEC-2 final pre-launch audit (2026-11-28) found no
+  Critical/High finding across the re-run WC-SEC scope, the new WC-05/WC-SW/
+  WC-06 surfaces, and the go-wild sweep (2 Low, report-only: missing CSP /
+  frame-ancestors headers; unauthenticated bundle header + unenforced encoder
+  `--iterations`), so the card's fix policy calls for no code changes.
+  **Decision:** WC-SEC-2 is report-only: the deliverable is the
+  `## WC-SEC-2` section in docs/security-review.md plus housekeeping; the
+  Low/Info findings are documented in the report for the planner to rule on
+  after review, not fixed. **Alternatives considered:** speculative
+  hardening (rejected by the card's fix policy). **Decided-by:** coding-agent.
+  **Status:** Proposed in PR #9
