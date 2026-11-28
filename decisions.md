@@ -1685,4 +1685,4 @@
   Low/Info findings are documented in the report for the planner to rule on
   after review, not fixed. **Alternatives considered:** speculative
   hardening (rejected by the card's fix policy). **Decided-by:** coding-agent.
-  **Status:** Proposed in PR #9
+  **Status:** Accepted in PR #9
