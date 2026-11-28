@@ -437,7 +437,7 @@
   invariants (exactly 24 unique stages 1..24) and the mapping, fully
   unit-tested. **Alternatives considered:** per calendar day (rejected by the
   locked ruling), per door number (rejected: stages must be count-based).
-  **Decided-by:** planner. **Status:** Proposed in PR #8
+  **Decided-by:** planner. **Status:** Accepted in PR #8
 - **Context:** WC-06 scene renderer and reveal mechanics.
   **Decision:** `src/scene.ts` builds the strip with `createElementNS` (no
   innerHTML) as one SVG (viewBox 0 0 360 300, fluid width, max-height 320px
@@ -452,7 +452,7 @@
   **Alternatives considered:** innerHTML SVG string (rejected: repo DOM
   style), canvas-drawn scene (rejected: not inspectable/testable), JS-driven
   animation (rejected: card demands CSS-only reveal). **Decided-by:**
-  coding-agent. **Status:** Proposed in PR #8
+  coding-agent. **Status:** Accepted in PR #8
 - **Context:** WC-06 festive frost look with per-door Christmassy tint
   (planner-locked palette) and accessibility of the number on each tint.
   **Decision:** `src/door-palette.ts` holds the five locked tints
@@ -471,7 +471,7 @@
   random frost texture (rejected: determinism required), adjusting the locked
   hex values (rejected: planner-locked; contrast passes as locked).
   **Decided-by:** planner (palette), coding-agent (paint + contrast proof).
-  **Status:** Proposed in PR #8
+  **Status:** Accepted in PR #8
 - **Context:** WC-06 snowfall rendering and density rule.
   **Decision:** `src/snow.ts` (pure, unit-tested) provides a tiny seeded PRNG
   (mulberry-style, `SNOW_SEED = 20261201`, no Math.random at runtime),
@@ -489,7 +489,7 @@
   the pure model each frame. **Alternatives considered:** DOM particle nodes
   (allowed by the card but heavier on the A55; canvas chosen, same 60-particle
   cap), Math.random (rejected: determinism required). **Decided-by:**
-  coding-agent. **Status:** Proposed in PR #8
+  coding-agent. **Status:** Accepted in PR #8
 - **Context:** WC-06 places the scene between header and grid, which changes
   the DOM adjacency an existing app test asserted.
   **Decision:** `renderCalendar` appends header, `.living-room` scene, grid;
@@ -498,7 +498,7 @@
   no-welcome-line intent and the assertion strength are kept). **Alternatives
   considered:** rendering the scene inside the header or grid (rejected: card
   says directly below the header, above the grid). **Decided-by:**
-  coding-agent. **Status:** Proposed in PR #8
+  coding-agent. **Status:** Accepted in PR #8
 - **Context:** WC-06 polish pass and the door aspect ratio.
   **Decision:** door tile geometry unchanged (min-height 96px kept, no 2:3
   adjustment — no polish goal required it); grid breakpoints, gap, radius and
@@ -508,7 +508,7 @@
   desktop-only hover (`@media (hover: hover)`), `:focus-visible` 2px cream
   outline with 2px offset, and a 44px minimum tap target (min-width/min-height).
   **Alternatives considered:** changing the 2:3 ratio (rejected: card prefers
-  not changing it). **Decided-by:** coding-agent. **Status:** Proposed in PR #8
+  not changing it). **Decided-by:** coding-agent. **Status:** Accepted in PR #8
 - **Context:** WC-06 test coverage split between automated and manual smoke.
   **Decision:** all logic is automated (212 unit tests: stage invariants and
   earned mapping, palette assignment + WCAG contrast rule, seeded snow
@@ -542,7 +542,7 @@
   **Alternatives considered:** following the card literally and shipping
   an OFL.txt (rejected: factually wrong license for these binaries);
   using the Google CDN at runtime (rejected: offline + privacy rule).
-  **Decided-by:** coding-agent. **Status:** Proposed in PR #8
+  **Decided-by:** coding-agent. **Status:** Accepted in PR #8
 - **Context:** WC-06T where the display font is used vs the body sans.
   **Decision:** `--font-display: 'Mountains of Christmas', Georgia,
   'Times New Roman', serif` in `:root`; used by the header title
@@ -552,7 +552,7 @@
   sans (login screen, inputs, buttons, error messages, lightbox close).
   **Alternatives considered:** display font everywhere (rejected:
   readability first for form controls). **Decided-by:** coding-agent.
-  **Status:** Proposed in PR #8
+  **Status:** Accepted in PR #8
 - **Context:** WC-06T scratch-canvas number font: never render a fallback
   font on slow devices.
   **Decision:** `paintFrost` uses `700 <size>px "Mountains of Christmas",
@@ -571,7 +571,7 @@
   **Alternatives considered:** painting immediately with the fallback
   (rejected by the card), CSS-only number (rejected: the number must be
   scratched away with the frost). **Decided-by:** coding-agent.
-  **Status:** Proposed in PR #8
+  **Status:** Accepted in PR #8
 - **Context:** WC-06T a11y after the font swap: door numbers must stay >=
   4.5:1 on their tint.
   **Decision:** contrast is a pure function of the two colors, so the font
@@ -584,7 +584,7 @@
   font's different x-height affects legibility, not the WCAG contrast
   ratio; manual smoke checks legibility.
   **Alternatives considered:** darkening tints (rejected: palette is
-  locked). **Decided-by:** coding-agent. **Status:** Proposed in PR #8
+  locked). **Decided-by:** coding-agent. **Status:** Accepted in PR #8
 - **Context:** WC-06T real countdown text and phases.
   **Decision:** `src/countdown.ts` (pure, unit-tested): `countdownPhase`
   = counting before Dec 24 2026, christmasEve on Dec 24, after from
@@ -602,7 +602,7 @@
   were adapted to the date-dependent strings (strength kept).
   **Alternatives considered:** static subtitle (rejected by the card),
   separate "after Dec 26" phase (rejected: card lists exactly three
-  phases). **Decided-by:** coding-agent. **Status:** Proposed in PR #8
+  phases). **Decided-by:** coding-agent. **Status:** Accepted in PR #8
 - **Context:** WC-06T snowfall depth overhaul and the A55 perf budget.
   **Decision:** `src/snow.ts` now models THREE depth layers with constant
   proportions (far 50% fine/fast, mid 35% medium, near 15% large/slow/few,
@@ -620,7 +620,7 @@
   **Alternatives considered:** keeping 60 flakes (rejected: card wants
   ~180 in three perceptible layers), DOM flakes (rejected: canvas is
   cheaper at 180 nodes). **Decided-by:** coding-agent. **Status:**
-  Proposed in PR #8
+  Accepted in PR #8
 - **Context:** WC-06T festive frost instead of the woven checkerboard.
   **Decision:** new pure `src/frost.ts`: `frostBloomsForDoor` (7-10 soft
   rounded blooms anchored at the four corners and four edge midpoints
@@ -637,7 +637,7 @@
   display-font string — no assertion was weakened, only translated.
   **Alternatives considered:** keeping the weave (rejected by the card),
   random per-paint texture (rejected: determinism required).
-  **Decided-by:** coding-agent. **Status:** Proposed in PR #8
+  **Decided-by:** coding-agent. **Status:** Accepted in PR #8
 - **Context:** WC-06T unopened doors frost over day by day.
   **Decision:** new pure `src/door-snow.ts` (fully unit-tested):
   `snowDepthForDoor(n, now, opened)` = 0 for opened doors; otherwise a
@@ -657,7 +657,7 @@
   particles, no loop. `syncDoorSnow` is called at render and on activate.
   **Alternatives considered:** canvas caps (rejected: static SVG is
   cheaper and inspectable), animated snow (rejected: A55 budget).
-  **Decided-by:** coding-agent. **Status:** Proposed in PR #8
+  **Decided-by:** coding-agent. **Status:** Accepted in PR #8
 - **Context:** WC-06T rug/hearth geometry fix.
   **Decision:** the tartan rug (stage 9) moved from y=246 h=46 to y=264
   h=34 (x=158 w=100 unchanged, stripes rebased), so it now lies fully in
@@ -666,7 +666,7 @@
   stage 9, and a scene test asserts rugTop >= hearthBottom over the direct
   rects of both stage groups. No other stage moved. **Alternatives
   considered:** reordering stages (rejected: stage order is locked).
-  **Decided-by:** coding-agent. **Status:** Proposed in PR #8
+  **Decided-by:** coding-agent. **Status:** Accepted in PR #8
 - **Context:** WC-06T cozy living-room upgrade inside the locked stages.
   **Decision:** all enrichment lives inside existing stage groups (the
   24-stage list and order are unchanged, tested): 4 wrapped presents under
@@ -685,7 +685,7 @@
   fallbacks; allowed loops only: fire flicker, string lights, steam, star
   twinkle. No external images, no fonts inside SVG. **Alternatives
   considered:** new stages for the extras (rejected: stage list locked).
-  **Decided-by:** coding-agent. **Status:** Proposed in PR #8
+  **Decided-by:** coding-agent. **Status:** Accepted in PR #8
 - **Context:** WC-06T starry page background.
   **Decision:** new pure `src/stars.ts`: 48 seeded stars in viewport
   fractions (`STAR_SEED`), every third twinkling with a seeded delay (0-4s)
@@ -696,7 +696,7 @@
   base and vignette are unchanged; no aurora (reserved for WC-07).
   **Alternatives considered:** canvas stars (rejected: CSS twinkle needs
   DOM), more than ~50 stars (rejected: A55 budget). **Decided-by:**
-  coding-agent. **Status:** Proposed in PR #8
+  coding-agent. **Status:** Accepted in PR #8
 - **Context:** WC-06T automated-vs-manual split after the tuning round.
   **Decision:** automated: 267 unit tests (fonts fs test, countdown
   phases/edges/override, snow layers/counts/bounds/density, snow canvas,
@@ -710,7 +710,7 @@
   font rendering, A55 smoothness, countdown lines per date.
   **Alternatives considered:** headless-browser visual CI (rejected: no
   new dependencies allowed). **Decided-by:** coding-agent. **Status:**
-  Proposed in PR #8
+  Accepted in PR #8
 - **Context:** WC-06T2 art verdict: the cat must go, a dog takes its
   place, and stage 24 becomes the planner re-lock "the dog gets its
   present".
@@ -724,7 +724,7 @@
   at 24 opened doors exactly like the old stage 24. **Alternatives
   considered:** keeping the cat (rejected by the verdict), tying the dog
   to a stage (rejected: card wants day-1 visibility). **Decided-by:**
-  planner (verdict), coding-agent (art). **Status:** Proposed in PR #8
+  planner (verdict), coding-agent (art). **Status:** Accepted in PR #8
 - **Context:** WC-06T2 z-order: the Edinburgh skyline rendered in front
   of / inside the window glass.
   **Decision:** the night sky + rooftop silhouettes moved out of stage 3
@@ -739,7 +739,7 @@
   the city stays clearly visible through the frosted glass. **Alternatives
   considered:** keeping the skyline inside stage 3 (rejected: it would
   always paint after the frame in document order). **Decided-by:**
-  coding-agent. **Status:** Proposed in PR #8
+  coding-agent. **Status:** Accepted in PR #8
 - **Context:** WC-06T2: the large empty wall above the mantelpiece.
   **Decision:** `g.scene-picture` in the base scene: rounded dark frame
   (100x70 at x240,y22, roughly the 124px mantel span, centered on the
@@ -747,7 +747,7 @@
   layers, snow-dust ellipses, a tiny bothy, a three-pine line), no text,
   no fonts in SVG; permanent day-1 room art. **Alternatives considered:**
   a stage reveal (rejected: card wants room inventory). **Decided-by:**
-  coding-agent. **Status:** Proposed in PR #8
+  coding-agent. **Status:** Accepted in PR #8
 - **Context:** WC-06T2: advent wreath with calendar-lit candles.
   **Decision:** new pure `src/wreath.ts`: `wreathLitCandles(day)` = 1 from
   Dec 1, 2 from Dec 7, 3 from Dec 14, 4 from Dec 21, 0 before Dec 1 (day
@@ -759,7 +759,7 @@
   after Dec 31). **Alternatives considered:** side table (rejected: the
   mug occupies it; floor by the hearth is the free natural spot).
   **Decided-by:** planner (thresholds), coding-agent (placement/art).
-  **Status:** Proposed in PR #8
+  **Status:** Accepted in PR #8
 - **Context:** WC-06T2: snow caps must accumulate visibly faster per day.
   **Decision:** `src/door-snow.ts` constants retuned: dusting base 0.15 ->
   0.18, growth 0.05 -> 0.08 per day since the door's unlock date, cap
@@ -767,7 +767,7 @@
   constants and the clearly visible Dec 3 (0.18) < Dec 10 (0.58) < Dec 20
   (0.65 cap) growth at equal strength. **Alternatives considered:** none
   (card-pinned values). **Decided-by:** planner.
-  **Status:** Proposed in PR #8
+  **Status:** Accepted in PR #8
 - **Context:** WC-06T2: golden scene glow strengthening toward Dec 24.
   **Decision:** new pure `src/glow.ts`: `glowStepForDay(day)` returns 5
   static steps (0..4): step 0 before Dec 1 (no glow), then rising in
@@ -779,7 +779,7 @@
   the header or grid. No animation loop, static per day. **Alternatives
   considered:** CSS variable (equivalent; class chosen for testability).
   **Decided-by:** planner (5 steps), coding-agent (mapping/CSS).
-  **Status:** Proposed in PR #8
+  **Status:** Accepted in PR #8
 - **Context:** WC-06T2: slightly denser star background without busying
   the page.
   **Decision:** `STAR_COUNT` 48 -> 70 in `src/stars.ts`; the 22 added
@@ -797,7 +797,7 @@
   mechanic, shortcut or auto-open tweaks. scratch / scratch-canvas /
   app e2e tests adapted to 75% at equal strength (74% stays closed, 75%
   opens). **Alternatives considered:** none. **Decided-by:** planner.
-  **Status:** Proposed in PR #8
+  **Status:** Accepted in PR #8
 - **Context:** WC-06T2 audit: guarantee the frost number never
   permanently shows the fallback font once `document.fonts` has loaded.
   **Decision:** audited `whenDisplayFontReady` in `src/scratch-canvas.ts`:
@@ -812,7 +812,7 @@
   FontFaceSet tests (repaint-on-loadingdone, no-repaint-after-scratch).
   **Alternatives considered:** repaint unconditionally (rejected: would
   refill scratched frost). **Decided-by:** coding-agent (audit).
-  **Status:** Proposed in PR #8
+  **Status:** Accepted in PR #8
 - **Context:** WC-06T2 automated-vs-manual split for the second tuning
   round.
   **Decision:** automated: 297 unit tests (wreathLitCandles thresholds/
@@ -829,7 +829,7 @@
   cap growth feel, star calmness, A55 360x780 smoothness, no fallback
   font flash. **Alternatives considered:** headless-browser visual CI
   (rejected: no new dependencies). **Decided-by:** coding-agent.
-  **Status:** Proposed in PR #8
+  **Status:** Accepted in PR #8
 - **Context:** WC-06T3: black flat-coated retriever with room to breathe.
   **Decision:** `src/scene.ts` `baseDog()` redrawn as a clearly recognizable
   flat-coated retriever in solid black (`#0d0d10`) — one-piece head profile
@@ -847,7 +847,7 @@
   all strokes are dark gray (max channel <= 0x50) and no collar/tag/red
   fill remains. **Alternatives considered:** charcoal body with gray
   highlights (rejected: card demands it reads BLACK). **Decided-by:**
-  coding-agent (art), planner (card). **Status:** Proposed in PR #8
+  coding-agent (art), planner (card). **Status:** Accepted in PR #8
 - **Context:** WC-06T3: bare day-1 base state + calendar-day items.
   **Decision:** new pure `src/calendar-items.ts`
   `calendarItemsForDay(day)`: `['picture','wreath']` from Dec 1 on, `[]`
@@ -856,7 +856,7 @@
   the room shows only its bare base state (wall/floor/window-skyline/dog/
   bulb chain, glow step 0). **Alternatives considered:** keeping the
   picture as permanent day-1 art (rejected: card moves it to Dec 1).
-  **Decided-by:** planner. **Status:** Proposed in PR #8
+  **Decided-by:** planner. **Status:** Accepted in PR #8
 - **Context:** WC-06T3: sparkle-and-glow reveal moments.
   **Decision:** new pure `src/reveal.ts`: `newlyEarnedStages(before, after)`
   = stages crossed by a door open; `revealItemsForDay(day)` plays the
@@ -877,7 +877,7 @@
   animations disabled via media query. **Alternatives considered:** replay
   on every lightbox close (rejected: card says only when NEW stages were
   earned). **Decided-by:** planner (behavior), coding-agent (timing 2.6s).
-  **Status:** Proposed in PR #8
+  **Status:** Accepted in PR #8
 - **Context:** WC-06T3: wreath safely on the mantel with correct candle
   light.
   **Decision:** the advent wreath (still a calendar item, `g.scene-wreath`)
@@ -890,7 +890,7 @@
   + a radial warm spill ON the mantel (`ellipse.scene-wreath-spill` at the
   mantel top); lit count unchanged (`wreathLitCandles`, Dec 1/7/14/21).
   **Alternatives considered:** keeping the wreath on the floor (rejected:
-  card). **Decided-by:** planner. **Status:** Proposed in PR #8
+  card). **Decided-by:** planner. **Status:** Accepted in PR #8
 - **Context:** WC-06T3: "Restore opened doors" recovery button.
   **Decision:** new `src/restore.ts`: pure `restorableDoors(now): number[]`
   (doors whose unlock date is today or earlier, using the same resolved
@@ -908,7 +908,7 @@
   (Dec 6 -> exactly doors 1-6 opened, 7-24 untouched, 6 stages earned
   instantly with no reveal replay; Cancel changes nothing).
   **Alternatives considered:** confirm() (rejected: card forbids it).
-  **Decided-by:** planner. **Status:** Proposed in PR #8
+  **Decided-by:** planner. **Status:** Accepted in PR #8
 - **Context:** WC-06T3: larger window, prominent castle, glow strictly
   behind the glass.
   **Decision:** window enlarged ~15.9% (frame outer 20,19,128,126 vs old
@@ -925,7 +925,7 @@
   clipped to the pane, opacity <= 0.1). Sill, candle, thistle and heather
   moved with the window. **Alternatives considered:** halos in a separate
   clipped group (rejected: card wants them in the skyline/clipped group).
-  **Decided-by:** planner. **Status:** Proposed in PR #8
+  **Decided-by:** planner. **Status:** Accepted in PR #8
 - **Context:** WC-06T3: drooping bulb chain in the dead wall zone.
   **Decision:** `g.scene-bulb-chain` (data-bulbs=7) in the wall gap between
   the window (right edge 148) and the picture (left edge 240): a drooping
@@ -934,7 +934,7 @@
   deterministic alternating twinkle delays; all animations disabled under
   prefers-reduced-motion. Base room art from day 1. **Alternatives
   considered:** hanging it over the mantel (rejected: garland already
-  there). **Decided-by:** coding-agent. **Status:** Proposed in PR #8
+  there). **Decided-by:** coding-agent. **Status:** Accepted in PR #8
 - **Context:** WC-06T3: small Scottish accents.
   **Decision:** Saltire = small standing flag on the right end of the
   mantelpiece inside stage 14 (`g.scene-saltire`: pole on the mantel top,
@@ -945,7 +945,7 @@
   is now a visible tartan plaid (`g.scene-throw` data-pattern="tartan":
   green base, warm red bands, thin gold cross-lines, fringe).
   **Alternatives considered:** wall banner saltire (rejected: card wants a
-  standing flag). **Decided-by:** planner. **Status:** Proposed in PR #8
+  standing flag). **Decided-by:** planner. **Status:** Accepted in PR #8
 - **Context:** WC-06T3: wider, softer scene glow.
   **Decision:** `src/styles/scene.css` only: each of the 5 day-driven
   `scene-glow-N` steps now layers two gold drop-shadows (tight + wide,
@@ -953,7 +953,7 @@
   falloff; the 5-step `glowStepForDay` logic and the scene-strip-only
   scoping (never header/grid) are unchanged. **Alternatives considered:**
   changing the day mapping (rejected: card keeps the logic, only the
-  envelope grows). **Decided-by:** planner. **Status:** Proposed in PR #8
+  envelope grows). **Decided-by:** planner. **Status:** Accepted in PR #8
 - **Context:** WC-06T3: scratching erases the snow cap too.
   **Decision:** for scratchable (openable) doors the seeded snow cap and
   icicles are now PAINTED INTO the scratch canvas (`paintSnowCap` in
@@ -968,7 +968,7 @@
   the painted list, painted after the number, deterministic, scratch test
   erases both layers). **Alternatives considered:** separate erase pass
   for the SVG overlay (rejected: card wants one canvas). **Decided-by:**
-  planner. **Status:** Proposed in PR #8
+  planner. **Status:** Accepted in PR #8
 - **Context:** WC-06T3 automated-vs-manual split for the third tuning
   round.
   **Decision:** automated: 347 unit tests (calendarItemsForDay,
@@ -1008,7 +1008,7 @@
   single-path silhouette has no separable tail element; a group bob is
   cheaper and covers the whole dog). **Decided-by:** planner (path, mirror,
   size) / coding-agent (bob choice, bow/gift placement). **Status:**
-  Proposed in PR #8
+  Accepted in PR #8
 - **Context:** WC-06T4: real advent tradition — wreath on a side table from
   the 1st of Advent, candles on the real Advent Sundays.
   **Decision:** `src/wreath.ts` now exposes `ADVENT_SUNDAYS` (the four real
@@ -1027,7 +1027,7 @@
   The mantel is relieved (stockings + Saltire only; the old wall-hung
   wreath art is gone). **Alternatives considered:** keeping the table next
   to the armchair (rejected: the dog would cover it / crowd it).
-  **Decided-by:** planner. **Status:** Proposed in PR #8
+  **Decided-by:** planner. **Status:** Accepted in PR #8
 - **Context:** WC-06T4: per-item reveal-once semantics with date-aware
   calendar items.
   **Decision:** `calendar-items.ts` is date-aware
@@ -1040,7 +1040,7 @@
   rewritten at equal strength (Nov 28/29/30, Dec 1/2/6/13/20/24, other
   years deterministic). **Alternatives considered:** keeping a December-day
   mapping (rejected: Nov 29 is before Dec 1, so the day number 0 could not
-  express it). **Decided-by:** planner. **Status:** Proposed in PR #8
+  express it). **Decided-by:** planner. **Status:** Accepted in PR #8
 - **Context:** WC-06T4: bulb chain anchored to the curtain rod, gated at
   stage 15.
   **Decision:** the drooping 7-bulb chain moved from base art INTO stage 15
@@ -1054,7 +1054,7 @@
   (bracket y 84, board y 126) to make room. Twinkle/sway CSS unchanged.
   **Alternatives considered:** keeping the chain at its old low position
   with wires up to the rod (rejected: the wires would cross the shelf).
-  **Decided-by:** planner. **Status:** Proposed in PR #8
+  **Decided-by:** planner. **Status:** Accepted in PR #8
 - **Context:** WC-06T4: curtains + curtain rod as stage-1 window art.
   **Decision:** stage 1 now also draws `g.scene-curtain-rod` (rect x 8..234,
   y 13..16.5, finials at both ends — above the frame top y 19, wider than
@@ -1075,7 +1075,7 @@
   firebox opening, grounding the mantel. **Alternatives considered:** a
   rail higher/lower (rejected: y 159 sits just below the windowsill and
   above the armchair, crossing nothing else). **Decided-by:** coding-agent.
-  **Status:** Proposed in PR #8
+  **Status:** Accepted in PR #8
 - **Context:** WC-06T4: the framed picture becomes actual Scottish
   highlands.
   **Decision:** the picture content was redrawn (same frame/position, still a
@@ -1085,7 +1085,7 @@
   silhouettes (`g.scene-stag`, dark `#2e2620` with antlers); no snow, no
   alpine peaks, no text. **Alternatives considered:** keeping the snowy
   highlands (rejected: card explicitly wants heather glen + stags).
-  **Decided-by:** planner. **Status:** Proposed in PR #8
+  **Decided-by:** planner. **Status:** Accepted in PR #8
 - **Context:** WC-06T4: scale corrections (tree, Saltire, Highland cow) and
   tree/castle clearance.
   **Decision:** the tree grew to ~1.7x its old height (old 106 units:
@@ -1100,7 +1100,7 @@
   width 2); the Highland cow figurine grew to ~1.5x (24 units tall) on the
   moved shelf board. **Alternatives considered:** a taller tree centered
   over the castle (rejected: would cover the castle pane region).
-  **Decided-by:** planner. **Status:** Proposed in PR #8
+  **Decided-by:** planner. **Status:** Accepted in PR #8
 - **Context:** WC-06T4: mug and thistle get anchored spots after the wreath
   leaves the wall/mantel concept.
   **Decision:** the steaming mug moved from the side table to the
@@ -1112,13 +1112,13 @@
   per shape. **Alternatives considered:** thistle on the crowded sill
   (rejected: four items on one sill), thistle mid-mantel under the picture
   (rejected: its head overlapped the picture's lower edge).
-  **Decided-by:** coding-agent. **Status:** Proposed in PR #8
+  **Decided-by:** coding-agent. **Status:** Accepted in PR #8
 - **Context:** WC-06T4: warmer, wider light pools.
   **Decision:** stage 13's fire glow grew (halo r 34 -> 46 @ 0.2, floor pool
   48x13 -> 64x16 @ 0.14, `ellipse.scene-fire-pool`) and stage 21 gained a
   warm pool under the tree (`ellipse.scene-tree-pool`, rx 46 @ 0.15). No new
   animation loops. **Alternatives considered:** none.
-  **Decided-by:** planner. **Status:** Proposed in PR #8
+  **Decided-by:** planner. **Status:** Accepted in PR #8
 - **Context:** WC-06T4: lightbox-close effect simplifies to a smooth scroll
   to the page top.
   **Decision:** `scrollSceneIntoView` was replaced by `scrollToPageTop()`
@@ -1130,7 +1130,7 @@
   new stages. **Alternatives considered:** scrolling only when new stages
   were earned (rejected: the card says the page scrolls after a lightbox
   closes / door opens, unconditionally of the reveal). **Decided-by:**
-  planner. **Status:** Proposed in PR #8
+  planner. **Status:** Accepted in PR #8
 - **Context:** WC-06T4 automated-vs-manual split for the fourth tuning
   round.
   **Decision:** automated: 368 unit tests (adventCandlesLitForDate incl.
@@ -1195,7 +1195,7 @@
   door on any date and participates in the lightbox-close reveal like
   every other stage. **Alternatives considered:** keeping it a Dec-1
   calendar item (rejected: card moves it to stage 2). **Decided-by:**
-  planner. **Status:** Proposed in PR #8
+  planner. **Status:** Accepted in PR #8
 - **Context:** WC-06T5: curtain rod + wall position fix.
   **Decision:** the rod is shortened to x 5..163 (w 158), centered on the
   window center x 84 and ending symmetrically 3 units beyond the curtain
@@ -1207,7 +1207,7 @@
   asserted clear of the picture content bbox and the window pane rect.
   **Alternatives considered:** keeping the rod anchors on the rod
   (rejected: card requires the chain on its own hooks). **Decided-by:**
-  planner. **Status:** Proposed in PR #8
+  planner. **Status:** Accepted in PR #8
 - **Context:** WC-06T5: three stockings on the mantel.
   **Decision:** the mantel carries three stockings, labels M / M / N with
   paw print, per human ruling: stage 16 hangs one stocking labeled M, stage
@@ -1219,7 +1219,7 @@
   beside/below the N. Deterministic sizes, equal hang heights, tidy spacing
   on the mantel, clear of the Saltire and the thistle vase (asserted).
   **Alternatives considered:** none. **Decided-by:** planner.
-  **Status:** Proposed in PR #8
+  **Status:** Accepted in PR #8
 - **Context:** WC-06T5: growing gift pile, one small gift per third opened
   door.
   **Decision:** new pure `src/gifts.ts`: `giftsForOpenedDoors(n) =
@@ -1236,7 +1236,7 @@
   skirt/pool footprint and clear of trunk+pot, dog and large present.
   **Alternatives considered:** literal 2-3-unit gifts (rejected: not
   visible at phone width). **Decided-by:** coding-agent (size reading),
-  planner (rule). **Status:** Proposed in PR #8
+  planner (rule). **Status:** Accepted in PR #8
 - **Context:** WC-06T5: reveal moment becomes longer and pulsating.
   **Decision:** `REVEAL_MOMENT_MS` 2600 -> 4000 with `REVEAL_PULSES = 2`:
   the CSS `scene-reveal-glow` keyframes now run 4s with two gentle golden
@@ -1246,7 +1246,7 @@
   appearing pile gifts). Reduced motion: no pulse (animation none) and the
   moment settles instantly (settle timeout 0). **Alternatives
   considered:** keeping 2.6s (rejected: card wants ~4s clearly visible).
-  **Decided-by:** planner. **Status:** Proposed in PR #8
+  **Decided-by:** planner. **Status:** Accepted in PR #8
 - **Context:** WC-06T5: Christmas redesign of BOTH bulb chains.
   **Decision:** the wall chain (stage 15) is now a light-fir garland on its
   two gold hooks: a sagging two-tone green band (dark `#1d4d2b` base
@@ -1259,7 +1259,7 @@
   cap/halo/body), counts, colors and clearance from the picture/pane
   asserted. **Alternatives considered:** keeping the old wire+circle
   bulbs (rejected: card requires the fir-garland redesign).
-  **Decided-by:** planner. **Status:** Proposed in PR #8
+  **Decided-by:** planner. **Status:** Accepted in PR #8
 - **Context:** WC-06T5: stage-23 treat needs table space next to the
   centered wreath.
   **Decision:** the bare side table was widened to x 252..302 (w 50; legs
@@ -1268,7 +1268,7 @@
   and the milk glass on the right, each clear of the wreath ring (asserted
   per shape). **Alternatives considered:** putting the treat on the
   mantel (rejected: card says side table). **Decided-by:** coding-agent.
-  **Status:** Proposed in PR #8
+  **Status:** Accepted in PR #8
 - **Context:** WC-06T5: stage-22 paper stars must not cover the
   castle/city view.
   **Decision:** the 4 folded-paper stars (5-point polygons, deterministic
@@ -1277,7 +1277,7 @@
   non-overlap is asserted per star, and the castle stays clear.
   **Alternatives considered:** stars in front of the upper glass
   (rejected: card forbids overlapping the pane). **Decided-by:**
-  coding-agent. **Status:** Proposed in PR #8
+  coding-agent. **Status:** Accepted in PR #8
 - **Context:** WC-06T5 automated-vs-manual split for the fifth tuning
   round.
   **Decision:** automated: 390 unit tests (giftsForOpenedDoors boundaries
@@ -1296,7 +1296,7 @@
   23, garland on 15, stockings on 16/17, Christmas-Eve moment on 24,
   A55 360x780 smoothness. **Alternatives considered:** headless-browser
   visual CI (rejected: no new dependencies). **Decided-by:**
-  coding-agent. **Status:** Proposed in PR #8
+  coding-agent. **Status:** Accepted in PR #8
 - **Context:** WC-06T6: the approved traced reference vectors (tree.svg,
   coo.svg, session uploads, kept UNTRACKED under `reference/`) must be
   adapted into scene assets. The WC-06T6 addendum licenses structural
@@ -1318,7 +1318,7 @@
   the repo. Chosen over authored cleanup so the adaptation is reproducible
   and reviewable. **Alternatives considered:** hand-authored cleanup
   (rejected: not reproducible, harder to review against the approved
-  structure). **Decided-by:** coding-agent. **Status:** Proposed in PR #8
+  structure). **Decided-by:** coding-agent. **Status:** Accepted in PR #8
 - **Context:** WC-06T6: night-palette remap of the traced tree (the
   reference greens never ship).
   **Decision:** `TREE_PALETTE_REMAP` = `#16bd3a -> #1d4d2b` (deep pine
@@ -1334,7 +1334,7 @@
   (y <= 137) stays left of the protected castle/city box (max x ~42.8).
   **Alternatives considered:** uniform scale (rejected: the reference
   aspect does not fit the envelope). **Decided-by:** coding-agent.
-  **Status:** Proposed in PR #8
+  **Status:** Accepted in PR #8
 - **Context:** WC-06T6: coo palette vs the wall strip.
   **Decision:** identity remap — the traced caramel `#cda77a/#c9a781/#c4a07c`,
   cream `#e6d4c0/#e6d4be`, horn/hoof greys `#4d4d4d/#484848` and black
@@ -1345,7 +1345,7 @@
   shelf board, right of the book, same zone as the old coo, h 26 >= 20).
   **Alternatives considered:** remapping the horn greys to scene cream
   `#e8dcc8` (rejected: card keeps dark horns; contrast adequate in
-  context). **Decided-by:** coding-agent. **Status:** Proposed in PR #8
+  context). **Decided-by:** coding-agent. **Status:** Accepted in PR #8
 - **Context:** WC-06T6: two items move from door-progress to calendar
   dates; the tree joins them.
   **Decision:** `calendar-items.ts` now lists `['wreath', 'tree',
@@ -1361,7 +1361,7 @@
   being unchanged — only the tree moved). **Alternatives considered:**
   moving fireplace/mantel to base art (rejected: not requested, stage ids
   stay untouched). **Decided-by:** planner (dates), coding-agent
-  (wiring). **Status:** Proposed in PR #8
+  (wiring). **Status:** Accepted in PR #8
 - **Context:** WC-06T6: decoration system on the new spruce silhouette.
   **Decision:** the existing system is kept with unchanged counts and
   tricolor values, only repositioned: exactly 13 seeded tricolor baubles
@@ -1374,7 +1374,7 @@
   than the old bbox test), with the slight lower-pane overlap allowed as
   today. **Alternatives considered:** keeping the old trapezoid tiers
   (rejected: the tier builder is retired). **Decided-by:** coding-agent.
-  **Status:** Proposed in PR #8
+  **Status:** Accepted in PR #8
 - **Context:** WC-06T6: honest door surfaces in every state.
   **Decision:** every door always carries its full colored festive painted
   surface (`canvas.door-frost` + `door--frosted` + per-door `--door-tint`
@@ -1395,7 +1395,7 @@
   day number is painted LAST at full opacity with >= 4.5:1 contrast vs the
   tint (asserted for all 24 doors). **Alternatives considered:** keeping
   the dimmed-after-open look (rejected by card). **Decided-by:** planner
-  (states), coding-agent (implementation). **Status:** Proposed in PR #8
+  (states), coding-agent (implementation). **Status:** Accepted in PR #8
 - **Context:** WC-06T6: gift pile must not read as light bulbs.
   **Decision:** `GIFT_SHAPES = ['box', 'sack']` (cylinder removed and its
   drawing branch deleted), specs reseeded with `GIFT_SEED = 20261226` so
@@ -1406,7 +1406,7 @@
   spot — the pile is deliberately not coupled to the tree item; normal
   flow (tree Dec 1, gifts from door 3) is unaffected. **Alternatives
   considered:** coupling the pile to the tree date (rejected by card).
-  **Decided-by:** planner. **Status:** Proposed in PR #8
+  **Decided-by:** planner. **Status:** Accepted in PR #8
 - **Context:** WC-06T6: stage 16/17 are freed by the stockings move.
   **Decision:** stage 16 = a small flat robin on the left end of the
   windowsill (round body, red-orange breast + face patch, brown-grey
@@ -1424,13 +1424,13 @@
   order and play the reveal on Dec 16; the 24 stage ids and their order
   are untouched. **Alternatives considered:** radio on the rug right of
   the dog (rejected: dog pixels cover it). **Decided-by:** planner
-  (contents), coding-agent (placement). **Status:** Proposed in PR #8
+  (contents), coding-agent (placement). **Status:** Accepted in PR #8
 - **Context:** WC-06T6: stage 24 loses the dog's bow.
   **Decision:** the red bow group is removed from the Christmas-Eve moment;
   Santa hat on the head, wrapped gift at the paws and the glowing tree
   star remain. The DOG SILHOUETTE PATH stays byte-identical (contract
   test unchanged). **Alternatives considered:** none. **Decided-by:**
-  planner. **Status:** Proposed in PR #8
+  planner. **Status:** Accepted in PR #8
 - **Context:** WC-06T6 automated-vs-manual split and the addendum's
   360 px render checkpoint.
   **Decision:** automated: 415 unit tests (calendar items/reveals for
@@ -1456,7 +1456,7 @@
   reads as a night-graded wavy spruce with gold garland, the coo reads as
   a Highland cow on the shelf. **Alternatives considered:** headless
   browser CI (rejected: no new dependencies). **Decided-by:**
-  coding-agent. **Status:** Proposed in PR #8
+  coding-agent. **Status:** Accepted in PR #8
 - **Context:** WC-06T6 follow-up ruling #1: stockings gated on the mantel.
   **Decision:** per human ruling, the stockings calendar item appears only
   when BOTH hold: date >= Dec 16 2026 AND stage 14 earned (>= 14 doors
@@ -1465,7 +1465,7 @@
   earn). Tests at equal strength: date + 0 opens -> none; date + 13 opens
   -> none; date + 14 opens -> present with reveal; labels M / M / N with
   paw print and draw order unchanged. **Alternatives considered:** none.
-  **Decided-by:** planner. **Status:** Proposed in PR #8
+  **Decided-by:** planner. **Status:** Accepted in PR #8
 - **Context:** WC-06T6 follow-up ruling #2: opened-door tiles.
   **Decision:** per human ruling, opened PHOTO doors show the day's photo
   thumbnail (center-cropped, cover) filling the tile inner area, wrapped
@@ -1473,7 +1473,7 @@
   plus the persistent opened glow (`door--opened`); locked/scratchable
   doors keep the colored scratch surface only; text-only opened doors
   keep the dimmed-number look. **Alternatives considered:** none.
-  **Decided-by:** planner. **Status:** Proposed in PR #8
+  **Decided-by:** planner. **Status:** Accepted in PR #8
 - **Context:** WC-06T6 follow-up ruling #3: radio reposition + upgrade.
   **Decision:** per human ruling, the stage-17 retro radio sits on the
   floor to the RIGHT of the side table and is larger; it pulses gently
@@ -1481,7 +1481,7 @@
   staggered deterministic delays (CSS only, no sound); reduced motion
   renders it static with no pulsing symbols; clearance to side table,
   window, tree spot and gift pile asserted. **Alternatives considered:**
-  none. **Decided-by:** planner. **Status:** Proposed in PR #8
+  none. **Decided-by:** planner. **Status:** Accepted in PR #8
 - **Context:** WC-06T6 follow-up ruling #4: tree art rework (v2 template).
   **Decision:** per human ruling, the Dec-1 tree is rebuilt from the
   approved v2 flat-vector template (`reference/tree-v2.svg`, untracked):
@@ -1495,7 +1495,7 @@
   tier outlines). Same envelope (trunk axis x 34, foliage y 105-261.4, pot
   to y 280.8, bbox x 4.4-63.6) and castle clearances; coordinate remap
   only. **Alternatives considered:** none. **Decided-by:** planner.
-  **Status:** Proposed in PR #8
+  **Status:** Accepted in PR #8
 - **Context:** WC-06T6 follow-up ruling #4: coo art rework (v2 template).
   **Decision:** per human ruling, the stage-18 Highland cow is rebuilt from
   the approved v2 flat-vector template (`reference/coo-v2.svg`, untracked):
@@ -1504,7 +1504,7 @@
   tail. Palette already scene-graded (identity remap); same shelf placement
   and size envelope (bbox x 202-236, y 100.7-126); coordinate remap only.
   **Alternatives considered:** none. **Decided-by:** planner.
-  **Status:** Proposed in PR #8
+  **Status:** Accepted in PR #8
 - **Context:** WC-06T6 follow-up ruling #4: adaptation method for the v2
   templates.
   **Decision:** deterministic script, per human ruling the v2 templates
@@ -1530,7 +1530,7 @@
   calibration guidance, not a mechanical formula: if a floor and a clearance
   contract conflict, the conflict is reported rather than silently shrinking
   below the floor. **Alternatives considered:** none. **Decided-by:**
-  planner. **Status:** Proposed in PR #8
+  planner. **Status:** Accepted in PR #8
 - **Context:** WC-06T7 stage-17 radio music symbols were text glyphs at
   font-size 4.5-6 units (invisible at phone scale).
   **Decision:** count stays 3 (the arc reads clearly with 3; 2-4 allowed).
@@ -1544,7 +1544,7 @@
   tree spot and gift pile, each halo clear of side table/window/tree/pile.
   **Alternatives considered:** 4 symbols (rejected: 3 already read clearly
   in the arc). **Decided-by:** planner (floor + glow), coding-agent
-  (positions/sizes). **Status:** Proposed in PR #8
+  (positions/sizes). **Status:** Accepted in PR #8
 - **Context:** WC-06T7 stage-16 robin was ~9x8 units and — root cause found
   via a 360 px pixel checkpoint — sat at x 24-40, where the tree (drawn
   after stage 16) occludes the sill up to x 41.3 at sill height.
@@ -1559,7 +1559,7 @@
   **Alternatives considered:** keeping the far-left sill end x 16-27 (only
   ~11 units wide there — below the floor, rejected per the section-0 rule).
   **Decided-by:** planner (floor + contrast), coding-agent (placement).
-  **Status:** Proposed in PR #8
+  **Status:** Accepted in PR #8
 - **Context:** WC-06T7 gift pile was ~6-8 unit gifts; the card wants them
   roughly doubled to the 10-14 x 8-11 class with neat stacking kept.
   **Decision:** gift specs now w 10-14 / h 8-11 (seeded variance kept, box +
@@ -1577,7 +1577,7 @@
   Stage-12 fireplace presents untouched. **Alternatives considered:**
   keeping the present at the left and letting same-row pile gifts overlap
   heavily (rejected: breaks neat stacking). **Decided-by:** planner (scale
-  + relation), coding-agent (layout). **Status:** Proposed in PR #8
+  + relation), coding-agent (layout). **Status:** Accepted in PR #8
 - **Context:** WC-06T7 winter grid: every door tile — including still-locked
   future doors — must accumulate snow and frost as the calendar advances
   from Dec 1 (calendar-DATE ramp, independent of the door's own unlock
@@ -1594,7 +1594,7 @@
   erase (caps + frost together) untouched. **Alternatives considered:**
   lowering the clamp so caps never reach the number (rejected: the >= 4.5
   contrast assertion is the readability contract per the card).
-  **Decided-by:** planner. **Status:** Proposed in PR #8
+  **Decided-by:** planner. **Status:** Accepted in PR #8
 - **Context:** WC-06T7 automated-vs-manual split.
   **Decision:** automated: 429 unit tests (32 files) — ramp boundaries
   (Nov 28/30 zero, Dec 1 start, monotone Dec 1-31, clamp, per-door ramp
@@ -1614,7 +1614,7 @@
   confirmed present at 1 unit = 1 px (music glyphs need a browser font, not
   available to the rasterizer). **Alternatives considered:** headless
   browser CI (rejected: no new dependencies). **Decided-by:**
-  coding-agent. **Status:** Proposed in PR #8
+  coding-agent. **Status:** Accepted in PR #8
 - **Context:** WC-06T8: the radio's 3 music symbols were SVG text glyphs
   (U+266A/U+266B), which render as nothing on devices whose fonts lack
   music symbols.
@@ -1631,7 +1631,7 @@
   table, window, tree spot, gift pile). **Alternatives considered:**
   keeping text glyphs with a bundled font (rejected: device fonts are
   unreliable per the card; geometry only). **Decided-by:** planner.
-  **Status:** Proposed in PR #8
+  **Status:** Accepted in PR #8
 - **Context:** WC-06T8: the tartan rug (stage 9, x 158-258) passed in front
   of the side table's left leg (table starts x 252).
   **Decision:** rug width 100 -> 88, left edge x 158 and y 264/34 unchanged,
@@ -1641,7 +1641,7 @@
   (values 246 < 252 logged in the test); hearth, dog-on-rug and armchair
   clearances unchanged and green. **Alternatives considered:** moving the
   table (rejected: table is base art and fenced off). **Decided-by:**
-  planner. **Status:** Proposed in PR #8
+  planner. **Status:** Accepted in PR #8
 - **Context:** WC-06T8: the lowest tree strand (offset 14 above the
   foliage bottom) had its bulbs hovering at the gift pile and reading as
   loose bulbs next to the presents.
@@ -1657,7 +1657,7 @@
   the lower silhouette (down to y ~259), so the lit impression does not
   thin out at the bottom. **Alternatives considered:** keeping the lowest
   strand low and shrinking bulbs (rejected: still reads as pile clutter).
-  **Decided-by:** planner. **Status:** Proposed in PR #8
+  **Decided-by:** planner. **Status:** Accepted in PR #8
 - **Context:** WC-06T8: per-door tint assignment rebalanced — balanced
   counts (4-5 per tint across 24 doors) and no two adjacent tiles in the
   rendered 4-column grid share a tint (adjacency = frozen DOOR_ORDER,
@@ -1674,4 +1674,4 @@
   the max frost ramp, glow state machine, photo-frame tint, scratch canvas
   erase. **Alternatives considered:** keeping `PALETTE[(n-1)%5]` (rejected:
   vertical neighbors in the rendered grid repeated tints). **Decided-by:**
-  planner. **Status:** Proposed in PR #8
+  planner. **Status:** Accepted in PR #8
