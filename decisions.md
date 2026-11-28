@@ -1697,7 +1697,7 @@
   stays the language-neutral mm:ss countdown.
   **Alternatives considered:** keeping the English UI (rejected by the
   2026-11-28 ruling); translating door content as well (rejected: content
-  is data). **Decided-by:** planner. **Status:** Proposed in PR #10
+  is data). **Decided-by:** planner. **Status:** Accepted in PR #10
 - **Context:** WC-08 item 1 — horizontal alignment of the lightbox texts.
   **Decision:** `.lightbox-header` keeps its existing `text-align: center`
   and `.lightbox-text` gains `text-align: center` in `src/lightbox.css`;
@@ -1708,7 +1708,7 @@
   **Alternatives considered:** centering via inline styles in
   `lightbox.ts` (rejected: styling stays in the stylesheet); centering the
   whole card (rejected: outside the card's scope). **Decided-by:**
-  coding-agent. **Status:** Proposed in PR #10
+  coding-agent. **Status:** Accepted in PR #10
 - **Context:** WC-08 German UI pass — wording for strings the card's
   glossary does not fix, the lightbox date format, the lockout surface,
   and display-font umlaut coverage.
@@ -1735,4 +1735,4 @@
   transliteration) was needed.
   **Alternatives considered:** transliteration (ae/oe/ue/ss) or rewording
   to avoid umlauts — not needed, the display font covers them.
-  **Decided-by:** coding-agent. **Status:** Proposed in PR #10
+  **Decided-by:** coding-agent. **Status:** Accepted in PR #10
