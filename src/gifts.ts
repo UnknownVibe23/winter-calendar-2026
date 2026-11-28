@@ -9,7 +9,7 @@ export const GIFT_SEED = 20261226;
 /** Christmas tricolor palette used for the gift wraps and ribbons. */
 export const GIFT_TRICOLOR: readonly string[] = ['#a3262e', '#d9b64f', '#2e6b3f'];
 
-export const GIFT_SHAPES = ['box', 'sack'] as const;
+export const GIFT_SHAPES = ['box'] as const;
 
 export type GiftShape = (typeof GIFT_SHAPES)[number];
 
@@ -36,25 +36,19 @@ export interface GiftSpec {
   h: number;
 }
 
-/** The bulb gold from the tricolor: never used as a SACK wrap (WC-06T9), where it reads as a lightbulb. */
-const SACK_FORBIDDEN_WRAP = '#d9b64f';
-
 /**
- * Deterministic per-index gift spec: seeded shape (box or sack — no cap
- * shapes, so nothing in the pile can read as a light bulb), tricolor wrap +
+ * Deterministic per-index gift spec: box-only shape (WC-06T10 — a sack at
+ * readability-floor size reads as a lightbulb standing next to the
+ * presents, so nothing in the pile may be sack-shaped), tricolor wrap +
  * ribbon and a readability-floor size (10-14 wide, 8-11 high scene units,
- * with the seeded variance kept). WC-06T9: sacks NEVER take the gold wrap
- * (deterministic remap to the next red/green entry; seeding, draw order,
- * ribbon logic and sizes unchanged) — gold stays valid for boxes.
+ * with the seeded variance kept); all tricolor wraps incl. gold are legal
+ * on boxes. Seeding, draw order, ribbon logic and sizes unchanged.
  */
 export function giftSpecForIndex(index: number): GiftSpec {
   const rand = createPrng(GIFT_SEED + index * 7919);
   const shape = GIFT_SHAPES[Math.floor(rand() * GIFT_SHAPES.length)];
   const wrapIndex = Math.floor(rand() * GIFT_TRICOLOR.length);
-  const wrap =
-    shape === 'sack' && GIFT_TRICOLOR[wrapIndex] === SACK_FORBIDDEN_WRAP
-      ? GIFT_TRICOLOR[(wrapIndex + 1) % GIFT_TRICOLOR.length]
-      : GIFT_TRICOLOR[wrapIndex];
+  const wrap = GIFT_TRICOLOR[wrapIndex];
   const ribbon =
     rand() < 0.35 ? CREAM : GIFT_TRICOLOR[(wrapIndex + 1 + Math.floor(rand() * 2)) % GIFT_TRICOLOR.length];
   const w = 10 + Math.floor(rand() * 5);
@@ -71,7 +65,7 @@ export interface GiftSlot {
  * Fixed neat pile slots on and around the tree skirt: two staggered rows
  * (back row by 295, front row by 300) spanning the whole tree-skirt floor
  * (x 0-64, clear of the dog silhouette at x >= 64.05). Every slot bottom is
- * low enough that even the tallest gift (h 11 + sack tie) stays below the
+ * low enough that even the tallest gift (h 11 + bow circles) stays below the
  * pot (top >= 281 > pot bottom 280.8); the stage-21 large present lives in
  * the dog-to-side-table pocket, clear of this footprint.
  */

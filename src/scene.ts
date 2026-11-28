@@ -1029,25 +1029,13 @@ function buildGift(index: number): SVGGElement {
   const spec = giftSpecForIndex(index);
   const slot = GIFT_SLOTS[index];
   const { cx, by } = slot;
-  const children: SVGElement[] = [];
-  if (spec.shape === 'box') {
-    children.push(
-      rect(cx - spec.w / 2, by - spec.h, spec.w, spec.h, spec.wrap, { rx: 1.5 }),
-      rect(cx - 1.2, by - spec.h, 2.4, spec.h, spec.ribbon),
-      rect(cx - spec.w / 2, by - spec.h / 2 - 1, spec.w, 2, spec.ribbon),
-      circle(cx - 2, by - spec.h - 0.8, 1.4, spec.ribbon),
-      circle(cx + 2, by - spec.h - 0.8, 1.4, spec.ribbon),
-    );
-  } else {
-    children.push(
-      path(
-        `M ${cx} ${by - spec.h - 2} C ${cx - spec.w / 2} ${by - spec.h + 2} ${cx - spec.w / 2 + 1} ${by - 2} ${cx} ${by} C ${cx + spec.w / 2 - 1} ${by - 2} ${cx + spec.w / 2} ${by - spec.h + 2} ${cx} ${by - spec.h - 2} Z`,
-        spec.wrap,
-        { class: 'scene-gift-sack' },
-      ),
-      rect(cx - 1.6, by - spec.h - 3, 3.2, 2.4, spec.ribbon, { rx: 1 }),
-    );
-  }
+  const children: SVGElement[] = [
+    rect(cx - spec.w / 2, by - spec.h, spec.w, spec.h, spec.wrap, { rx: 1.5 }),
+    rect(cx - 1.2, by - spec.h, 2.4, spec.h, spec.ribbon),
+    rect(cx - spec.w / 2, by - spec.h / 2 - 1, spec.w, 2, spec.ribbon),
+    circle(cx - 2, by - spec.h - 0.8, 1.4, spec.ribbon),
+    circle(cx + 2, by - spec.h - 0.8, 1.4, spec.ribbon),
+  ];
   const gift = group(children);
   gift.classList.add('scene-gift');
   gift.dataset.gift = String(index);

@@ -1507,17 +1507,32 @@ describe('growing gift pile under the tree (every third opened door)', () => {
       expect(box.maxX - box.minX).toBeLessThanOrEqual(14);
       expect(box.maxY - box.minY).toBeGreaterThanOrEqual(8);
       expect(box.maxY - box.minY).toBeLessThanOrEqual(14);
-      // no cap shapes: every pile gift is a cross-ribbon box or a sack, never a bulb-look cylinder
+      // WC-06T10: every pile gift is a cross-ribbon BOX (body + 2 ribbon rects + 2 bow circles) — no sack path, no teardrop/bulb-style path, no cap shapes
       expect(gift.querySelector('ellipse')).toBeNull();
-      const isBox = gift.querySelectorAll('rect').length >= 3;
-      const isSack = gift.querySelector('path.scene-gift-sack') !== null;
-      expect(isBox !== isSack).toBe(true);
-      // WC-06T9: no sack in the rendered pile carries the bulb-gold wrap
-      if (isSack) {
-        expect(gift.querySelector('path.scene-gift-sack')?.getAttribute('fill')).not.toBe('#d9b64f');
-      }
+      expect(gift.querySelectorAll('rect')).toHaveLength(3);
+      expect(gift.querySelectorAll('circle')).toHaveLength(2);
+      expect(gift.querySelector('path')).toBeNull();
+      expect(gift.querySelector('path.scene-gift-sack')).toBeNull();
     }
     expect(pile?.outerHTML).not.toContain('cylinder');
+    expect(pile?.outerHTML).not.toContain('scene-gift-sack');
+  });
+
+  it('renders a bulb-silhouette-free pile at every growth step: ZERO scene-gift-sack elements and ZERO paths inside any gift at opened counts 3, 6, 9, 12, 15, 18, 21, 24 (WC-06T10)', () => {
+    for (const count of [3, 6, 9, 12, 15, 18, 21, 24]) {
+      const opened = new Set(Array.from({ length: count }, (_, index) => index + 1));
+      const pile = pileOf(opened);
+      const gifts = Array.from(pile?.querySelectorAll<SVGGElement>('g.scene-gift') ?? []);
+      expect(gifts).toHaveLength(giftsForOpenedDoors(count));
+      expect(pile?.querySelectorAll('.scene-gift-sack')).toHaveLength(0);
+      expect(pile?.querySelectorAll('g.scene-gift path')).toHaveLength(0);
+      for (const gift of gifts) {
+        expect(gift.querySelector('path')).toBeNull();
+        expect(gift.querySelectorAll('rect')).toHaveLength(3);
+        expect(gift.querySelectorAll('circle')).toHaveLength(2);
+        expect(gift.querySelector('ellipse')).toBeNull();
+      }
+    }
   });
 
   it('plays the reveal moment on a newly appearing gift only (revealSceneGifts), once per gift', () => {

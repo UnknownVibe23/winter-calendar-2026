@@ -59,12 +59,12 @@ describe('giftSpecForIndex', () => {
     }
   });
 
-  it('produces valid seeded specs: box or sack only (no cap shapes), tricolor wrap, tricolor-or-cream ribbon, readability-floor size with variance (WC-06T7: 10-14 wide, 8-11 high)', () => {
-    const shapesSeen = new Set<string>();
+  it('produces valid seeded specs: box only (WC-06T10), tricolor wrap, tricolor-or-cream ribbon, readability-floor size with variance (WC-06T7: 10-14 wide, 8-11 high)', () => {
     const sizes = new Set<string>();
     for (let index = 0; index < GIFT_MAX; index += 1) {
       const spec = giftSpecForIndex(index);
       expect(GIFT_SHAPES).toContain(spec.shape);
+      expect(spec.shape).toBe('box');
       expect(spec.shape).not.toBe('cylinder');
       expect(GIFT_TRICOLOR).toContain(spec.wrap);
       expect([...GIFT_TRICOLOR, '#f3e2c3']).toContain(spec.ribbon);
@@ -73,32 +73,26 @@ describe('giftSpecForIndex', () => {
       expect(spec.h).toBeGreaterThanOrEqual(8);
       expect(spec.h).toBeLessThanOrEqual(11);
       sizes.add(`${spec.w}x${spec.h}`);
-      shapesSeen.add(spec.shape);
     }
-    expect(shapesSeen.size).toBe(2);
-    expect([...shapesSeen].sort()).toEqual(['box', 'sack']);
     expect(sizes.size).toBeGreaterThanOrEqual(4);
   });
 
-  it('never wraps a SACK in the bulb gold (WC-06T9: gold sack + cinch tie reads as a lightbulb); sacks use red/green only, boxes may keep gold', () => {
-    let sacksSeen = 0;
+  it('is box-only for every seeded index (WC-06T10: all 8 specs have shape box, so nothing in the pile can read as a lightbulb); every tricolor wrap incl. gold stays legal on boxes', () => {
+    const wrapsSeen = new Set<string>();
     for (let index = 0; index < GIFT_MAX; index += 1) {
       const spec = giftSpecForIndex(index);
-      if (spec.shape === 'sack') {
-        sacksSeen += 1;
-        expect(spec.wrap).not.toBe('#d9b64f');
-        expect([GIFT_TRICOLOR[0], GIFT_TRICOLOR[2]]).toContain(spec.wrap);
-      } else {
-        expect(GIFT_TRICOLOR).toContain(spec.wrap);
-      }
+      expect(spec.shape).toBe('box');
+      expect(GIFT_SHAPES).toEqual(['box']);
+      wrapsSeen.add(spec.wrap);
     }
-    expect(sacksSeen).toBeGreaterThan(0);
+    expect(wrapsSeen.size).toBeGreaterThanOrEqual(2);
   });
 });
 
-describe('GIFT_SHAPES (WC-06T6: no bulb-look cylinder gifts)', () => {
-  it('contains exactly box and sack', () => {
-    expect(GIFT_SHAPES).toEqual(['box', 'sack']);
+describe('GIFT_SHAPES (WC-06T10: box-only pile — no sack or bulb-look cylinder shapes)', () => {
+  it('contains exactly box', () => {
+    expect(GIFT_SHAPES).toEqual(['box']);
+    expect(GIFT_SHAPES).not.toContain('sack');
     expect(GIFT_SHAPES).not.toContain('cylinder');
   });
 });
@@ -120,7 +114,7 @@ describe('GIFT_SLOTS', () => {
     ]);
   });
 
-  it('keeps every slot on the tree-skirt floor (x 0-64, clear of the dog at x >= 64.05) and low enough that even the tallest gift (h 11 + sack tie) clears the tree pot bottom (WC-06T7)', () => {
+  it('keeps every slot on the tree-skirt floor (x 0-64, clear of the dog at x >= 64.05) and low enough that even the tallest gift (h 11 + bow circles) clears the tree pot bottom (WC-06T7)', () => {
     for (const slot of GIFT_SLOTS) {
       expect(slot.cx - 7).toBeGreaterThanOrEqual(0);
       expect(slot.cx + 7).toBeLessThan(64.05);
