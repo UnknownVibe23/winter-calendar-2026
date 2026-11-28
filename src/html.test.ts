@@ -6,14 +6,14 @@ const root = process.cwd();
 const html = readFileSync(path.join(root, 'index.html'), 'utf8');
 
 describe('index.html', () => {
-  it('declares English as the document language', () => {
-    expect(html).toContain('<html lang="en">');
+  it('declares German as the document language', () => {
+    expect(html).toContain('<html lang="de">');
   });
 
-  it('has an English title and meta description', () => {
-    expect(html).toContain('<title>Winter Calendar 2026</title>');
+  it('has a German title and meta description', () => {
+    expect(html).toContain('<title>Adventskalender 2026</title>');
     expect(html).toMatch(
-      /<meta name="description" content="Winter Calendar 2026 – advent calendar with 24 doors until Christmas Eve" \/>/,
+      /<meta name="description" content="Adventskalender 2026 – 24 Türchen bis Heiligabend" \/>/,
     );
   });
 });

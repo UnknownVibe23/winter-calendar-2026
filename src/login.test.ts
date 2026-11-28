@@ -53,18 +53,18 @@ describe('renderLogin', () => {
   it('renders the heading, the labeled inputs and a disabled submit button', () => {
     stubBundle({} as Bundle);
     renderLogin(container, () => {});
-    expect(container.querySelector('h1')?.textContent).toBe('Advent Calendar');
+    expect(container.querySelector('h1')?.textContent).toBe('Adventskalender');
     const labels = Array.from(container.querySelectorAll('label')).map((label) =>
       label.textContent?.trim(),
     );
-    expect(labels[0]).toContain('Your name');
-    expect(labels[1]).toContain('Password');
+    expect(labels[0]).toContain('Name');
+    expect(labels[1]).toContain('Passwort');
     expect(container.querySelector('input[name="name"]')).not.toBeNull();
     expect(container.querySelector<HTMLInputElement>('input[name="password"]')?.type).toBe(
       'password',
     );
     const button = container.querySelector<HTMLButtonElement>('button[type="submit"]');
-    expect(button?.textContent).toBe('Unlock');
+    expect(button?.textContent).toBe('Öffnen');
     expect(button?.disabled).toBe(true);
     expect(container.querySelector('.login-error')?.hasAttribute('hidden')).toBe(true);
   });
@@ -101,7 +101,7 @@ describe('renderLogin', () => {
     await vi.waitFor(() => {
       const error = container.querySelector<HTMLParagraphElement>('.login-error');
       expect(error?.hidden).toBe(false);
-      expect(error?.textContent).toBe('Sorry, that did not match.');
+      expect(error?.textContent).toBe('Falscher Name oder falsches Passwort.');
     });
     expect(onSuccess).not.toHaveBeenCalled();
     expect(loadLockState().attempts).toBe(1);

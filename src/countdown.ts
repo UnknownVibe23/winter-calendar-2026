@@ -37,11 +37,11 @@ export function daysUntilChristmasEve(now: Date): number {
 export function countdownText(now: Date): string {
   const phase = countdownPhase(now);
   if (phase === 'christmasEve') {
-    return 'It’s Christmas Eve!';
+    return 'Heiligabend!';
   }
   if (phase === 'after') {
-    return 'Merry Christmas!';
+    return 'Fröhliche Weihnachten!';
   }
   const days = daysUntilChristmasEve(now);
-  return days === 1 ? '1 day until Christmas Eve' : `${days} days until Christmas Eve`;
+  return days === 1 ? '1 Tag bis Heiligabend' : `${days} Tage bis Heiligabend`;
 }

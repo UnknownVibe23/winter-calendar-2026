@@ -27,11 +27,11 @@ export function restoreOpenedDoors(opened: Set<number>, now: Date): Set<number> 
   return restored;
 }
 
-export const RESTORE_BUTTON_TEXT = 'Restore opened doors';
+export const RESTORE_BUTTON_TEXT = 'Geöffnete Türchen wiederherstellen';
 export const RESTORE_MODAL_TEXT =
-  'Restore opened doors — Use this if you cleared your browser data. It opens all doors up to today, without opening effects. This cannot be undone.';
-export const RESTORE_CANCEL_TEXT = 'Cancel';
-export const RESTORE_CONFIRM_TEXT = 'OK, restore';
+  'Geöffnete Türchen wiederherstellen — Verwende das, wenn du deine Browserdaten gelöscht hast. Es öffnet alle Türchen bis heute, ohne Öffnungseffekte. Das kann nicht rückgängig gemacht werden.';
+export const RESTORE_CANCEL_TEXT = 'Abbrechen';
+export const RESTORE_CONFIRM_TEXT = 'OK, wiederherstellen';
 
 export interface RestoreOptions {
   now: Date;
@@ -58,9 +58,9 @@ export function renderRestoreOptions(root: HTMLElement, options: RestoreOptions)
 
 /**
  * In-page modal (no confirm()) explaining the restore. Cancel (or Escape /
- * a tap on the backdrop) does nothing; OK, restore adds all up-to-today
- * doors to the existing opened memory without any opening effects, closes
- * the modal and re-renders via onRestored.
+ * a tap on the backdrop) does nothing; the confirm button adds all
+ * up-to-today doors to the existing opened memory without any opening
+ * effects, closes the modal and re-renders via onRestored.
  */
 export function openRestoreModal(root: HTMLElement, options: RestoreOptions): void {
   const overlay = document.createElement('div');

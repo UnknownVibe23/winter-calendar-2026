@@ -53,20 +53,20 @@ describe('countdownPhase', () => {
 
 describe('countdownText', () => {
   it('uses plural, singular and the two holiday lines', () => {
-    expect(countdownText(DEC_6_2026)).toBe('18 days until Christmas Eve');
-    expect(countdownText(DEC_23_2026)).toBe('1 day until Christmas Eve');
-    expect(countdownText(DEC_24_2026)).toBe('It’s Christmas Eve!');
-    expect(countdownText(DEC_25_2026)).toBe('Merry Christmas!');
-    expect(countdownText(DEC_26_2026)).toBe('Merry Christmas!');
+    expect(countdownText(DEC_6_2026)).toBe('18 Tage bis Heiligabend');
+    expect(countdownText(DEC_23_2026)).toBe('1 Tag bis Heiligabend');
+    expect(countdownText(DEC_24_2026)).toBe('Heiligabend!');
+    expect(countdownText(DEC_25_2026)).toBe('Fröhliche Weihnachten!');
+    expect(countdownText(DEC_26_2026)).toBe('Fröhliche Weihnachten!');
   });
 
   it('respects the dev ?date= override path end to end', () => {
     const dec6 = resolveNow('?date=2026-12-06', true);
-    expect(countdownText(dec6)).toBe('18 days until Christmas Eve');
+    expect(countdownText(dec6)).toBe('18 Tage bis Heiligabend');
     const dec24 = resolveNow('?date=2026-12-24', true);
-    expect(countdownText(dec24)).toBe('It’s Christmas Eve!');
+    expect(countdownText(dec24)).toBe('Heiligabend!');
     const dec25 = resolveNow('?date=2026-12-25', true);
-    expect(countdownText(dec25)).toBe('Merry Christmas!');
+    expect(countdownText(dec25)).toBe('Fröhliche Weihnachten!');
     expect(daysUntilChristmasEve(dec6)).toBe(18);
   });
 });

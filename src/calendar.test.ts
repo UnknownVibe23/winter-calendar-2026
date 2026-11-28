@@ -91,11 +91,11 @@ describe('renderCalendar', () => {
     ).toEqual(['1']);
   });
 
-  it('renders the English header with the live countdown for the current date', () => {
+  it('renders the German header with the live countdown for the current date', () => {
     render(container, new Set(), DEC_5);
-    expect(container.querySelector('h1')?.textContent).toBe('Advent Calendar');
+    expect(container.querySelector('h1')?.textContent).toBe('Adventskalender');
     expect(container.querySelector('.calendar-subtitle')?.textContent).toBe(
-      '19 days until Christmas Eve',
+      '19 Tage bis Heiligabend',
     );
     expect(container.querySelector('.calendar-subtitle .countdown-number')?.textContent).toBe('19');
   });
@@ -104,15 +104,15 @@ describe('renderCalendar', () => {
     const DEC_23 = new Date(2026, 11, 23, 12, 0, 0);
     render(container, new Set(), DEC_23);
     expect(container.querySelector('.calendar-subtitle')?.textContent).toBe(
-      '1 day until Christmas Eve',
+      '1 Tag bis Heiligabend',
     );
     container.replaceChildren();
     render(container, new Set(), new Date(2026, 11, 24, 12, 0, 0));
-    expect(container.querySelector('.calendar-subtitle')?.textContent).toBe('It’s Christmas Eve!');
+    expect(container.querySelector('.calendar-subtitle')?.textContent).toBe('Heiligabend!');
     expect(container.querySelector('.calendar-subtitle .countdown-number')).toBeNull();
     container.replaceChildren();
     render(container, new Set(), DEC_26);
-    expect(container.querySelector('.calendar-subtitle')?.textContent).toBe('Merry Christmas!');
+    expect(container.querySelector('.calendar-subtitle')?.textContent).toBe('Fröhliche Weihnachten!');
   });
 
   it('renders a thumbnail image and a number span per door', () => {
@@ -172,7 +172,7 @@ describe('renderCalendar', () => {
       const door = doorByNumber(container, n);
       expect(door.classList.contains('door--locked')).toBe(true);
       expect(door.classList.contains('door--today')).toBe(false);
-      expect(door.getAttribute('aria-label')).toBe(`Door ${n}, locked`);
+      expect(door.getAttribute('aria-label')).toBe(`Tür ${n}, verschlossen`);
     }
   });
 
@@ -182,12 +182,12 @@ describe('renderCalendar', () => {
       const door = doorByNumber(container, n);
       expect(door.classList.contains('door--openable')).toBe(true);
       expect(door.classList.contains('door--today')).toBe(false);
-      expect(door.getAttribute('aria-label')).toBe(`Door ${n}, open now`);
+      expect(door.getAttribute('aria-label')).toBe(`Tür ${n}, jetzt öffnen`);
     }
     const today = doorByNumber(container, 5);
     expect(today.classList.contains('door--openable')).toBe(true);
     expect(today.classList.contains('door--today')).toBe(true);
-    expect(today.getAttribute('aria-label')).toBe('Door 5, opens today');
+    expect(today.getAttribute('aria-label')).toBe('Tür 5, öffnet heute');
     for (const n of DOOR_ORDER.filter((n) => n >= 6)) {
       expect(doorByNumber(container, n).classList.contains('door--locked')).toBe(true);
     }
@@ -199,7 +199,7 @@ describe('renderCalendar', () => {
       const door = doorByNumber(container, n);
       expect(door.classList.contains('door--openable')).toBe(true);
       expect(door.classList.contains('door--today')).toBe(false);
-      expect(door.getAttribute('aria-label')).toBe(`Door ${n}, open now`);
+      expect(door.getAttribute('aria-label')).toBe(`Tür ${n}, jetzt öffnen`);
     }
   });
 
@@ -208,10 +208,10 @@ describe('renderCalendar', () => {
     const openedDoor = doorByNumber(container, 2);
     expect(openedDoor.classList.contains('door--opened')).toBe(true);
     expect(openedDoor.classList.contains('door--openable')).toBe(false);
-    expect(openedDoor.getAttribute('aria-label')).toBe('Door 2, opened');
+    expect(openedDoor.getAttribute('aria-label')).toBe('Tür 2, geöffnet');
     const todayOpened = doorByNumber(container, 5);
     expect(todayOpened.classList.contains('door--opened')).toBe(true);
-    expect(todayOpened.getAttribute('aria-label')).toBe('Door 5, opened');
+    expect(todayOpened.getAttribute('aria-label')).toBe('Tür 5, geöffnet');
   });
 
   it('shakes a locked door on tap without activating it', () => {
@@ -276,11 +276,11 @@ describe('renderCalendar', () => {
 
 describe('ariaLabelFor', () => {
   it('maps states and today to the four English labels', () => {
-    expect(ariaLabelFor(5, 'locked', false)).toBe('Door 5, locked');
-    expect(ariaLabelFor(5, 'openable', false)).toBe('Door 5, open now');
-    expect(ariaLabelFor(5, 'opened', false)).toBe('Door 5, opened');
-    expect(ariaLabelFor(5, 'openable', true)).toBe('Door 5, opens today');
-    expect(ariaLabelFor(5, 'opened', true)).toBe('Door 5, opened');
+    expect(ariaLabelFor(5, 'locked', false)).toBe('Tür 5, verschlossen');
+    expect(ariaLabelFor(5, 'openable', false)).toBe('Tür 5, jetzt öffnen');
+    expect(ariaLabelFor(5, 'opened', false)).toBe('Tür 5, geöffnet');
+    expect(ariaLabelFor(5, 'openable', true)).toBe('Tür 5, öffnet heute');
+    expect(ariaLabelFor(5, 'opened', true)).toBe('Tür 5, geöffnet');
   });
 });
 
@@ -300,7 +300,7 @@ describe('applyDoorState', () => {
     expect(door.classList.contains('door--opened')).toBe(true);
     expect(door.classList.contains('door--openable')).toBe(false);
     expect(door.classList.contains('door--frosted')).toBe(true);
-    expect(door.getAttribute('aria-label')).toBe('Door 5, opened');
+    expect(door.getAttribute('aria-label')).toBe('Tür 5, geöffnet');
   });
 
   it('manages the opened mark badge and the per-door tint custom property', () => {
@@ -430,7 +430,7 @@ describe('door glow state machine (WC-06T6: honest colored surfaces in every sta
     expect(door.classList.contains('door--photo-frame')).toBe(true);
     expect(door.classList.contains('door--frosted')).toBe(false);
     expect(door.querySelector('.door-opened-mark')).not.toBeNull();
-    expect(door.getAttribute('aria-label')).toBe('Door 5, opened');
+    expect(door.getAttribute('aria-label')).toBe('Tür 5, geöffnet');
   });
 
   it('CSS: scratchable and opened share the same warm glow, locked has none and is not dimmed; reduced motion is static; no thumb swap', () => {

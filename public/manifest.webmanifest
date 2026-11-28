@@ -1,7 +1,7 @@
 {
-  "name": "Winter Calendar 2026",
-  "short_name": "Winter Calendar",
-  "description": "An advent calendar with 24 doors until Christmas Eve",
+  "name": "Adventskalender 2026",
+  "short_name": "Adventskalender",
+  "description": "Adventskalender mit 24 Türchen bis Heiligabend",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#0b1d3a",

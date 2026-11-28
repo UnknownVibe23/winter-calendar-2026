@@ -31,15 +31,15 @@ const STATE_CLASSES = [
 
 export function ariaLabelFor(n: number, state: DoorState, isToday: boolean): string {
   if (state === 'opened') {
-    return `Door ${n}, opened`;
+    return `Tür ${n}, geöffnet`;
   }
   if (isToday) {
-    return `Door ${n}, opens today`;
+    return `Tür ${n}, öffnet heute`;
   }
   if (state === 'locked') {
-    return `Door ${n}, locked`;
+    return `Tür ${n}, verschlossen`;
   }
-  return `Door ${n}, open now`;
+  return `Tür ${n}, jetzt öffnen`;
 }
 
 export function applyDoorState(door: HTMLElement, n: number, opened: Set<number>, now: Date): void {
@@ -75,7 +75,7 @@ export function renderCalendar(container: HTMLElement, options: CalendarOptions)
   header.className = 'calendar-header';
 
   const title = document.createElement('h1');
-  title.textContent = 'Advent Calendar';
+  title.textContent = 'Adventskalender';
 
   const subtitle = document.createElement('p');
   subtitle.className = 'calendar-subtitle';
@@ -84,7 +84,7 @@ export function renderCalendar(container: HTMLElement, options: CalendarOptions)
     const number = document.createElement('span');
     number.className = 'countdown-number';
     number.textContent = String(days);
-    subtitle.append(number, ` ${days === 1 ? 'day' : 'days'} until Christmas Eve`);
+    subtitle.append(number, ` ${days === 1 ? 'Tag' : 'Tage'} bis Heiligabend`);
   } else {
     subtitle.textContent = countdownText(options.now);
   }
