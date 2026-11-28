@@ -45,11 +45,11 @@ describe('renderApp', () => {
     expect(scene?.nextElementSibling).toBe(container.querySelector('.calendar-grid'));
   });
 
-  it('renders the English header and 24 doors in the frozen order', () => {
+  it('renders the German header and 24 doors in the frozen order', () => {
     renderApp(container, content, DEC_5);
-    expect(container.querySelector('h1')?.textContent).toBe('Advent Calendar');
+    expect(container.querySelector('h1')?.textContent).toBe('Adventskalender');
     expect(container.querySelector('.calendar-subtitle')?.textContent).toBe(
-      '19 days until Christmas Eve',
+      '19 Tage bis Heiligabend',
     );
     const doors = Array.from(container.querySelectorAll('button.door'));
     expect(doors).toHaveLength(24);
@@ -146,7 +146,7 @@ describe('renderApp', () => {
     expect(door?.querySelector('.door-opened-mark')).not.toBeNull();
     expect(door?.style.getPropertyValue('--door-tint')).not.toBe('');
     expect(container.querySelector('.lightbox-overlay')).not.toBeNull();
-    expect(container.querySelector('.lightbox-header')?.textContent).toBe('Door 5 — December 5');
+    expect(container.querySelector('.lightbox-header')?.textContent).toBe('Tür 5 — 5. Dezember');
     expect(door?.querySelector<HTMLImageElement>('img.door-thumb')?.src).toBe(
       'data:image/jpeg;base64,VUhVTUI=',
     );
@@ -195,14 +195,14 @@ describe('renderApp', () => {
     renderApp(container, content, new Date(2026, 11, 6, 12, 0, 0));
     const button = container.querySelector<HTMLButtonElement>('button.options-restore');
     expect(button).not.toBeNull();
-    expect(button?.textContent).toBe('Restore opened doors');
+    expect(button?.textContent).toBe('Geöffnete Türchen wiederherstellen');
     expect(container.lastElementChild?.classList.contains('calendar-options')).toBe(true);
     button?.click();
     const overlay = container.querySelector('.restore-overlay');
     expect(overlay).not.toBeNull();
     expect(overlay?.getAttribute('role')).toBe('dialog');
     expect(container.querySelector('.restore-text')?.textContent).toBe(
-      'Restore opened doors — Use this if you cleared your browser data. It opens all doors up to today, without opening effects. This cannot be undone.',
+      'Geöffnete Türchen wiederherstellen — Verwende das, wenn du deine Browserdaten gelöscht hast. Es öffnet alle Türchen bis heute, ohne Öffnungseffekte. Das kann nicht rückgängig gemacht werden.',
     );
     container.querySelector<HTMLButtonElement>('.restore-cancel')?.click();
     expect(container.querySelector('.restore-overlay')).toBeNull();

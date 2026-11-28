@@ -24,6 +24,7 @@ Single intended user.
 - WC-SW Service Worker, Offline & Data Diet: implemented (PR #7)
 - WC-06 Scene, Snowfall & Festive Polish: implemented (PR #8)
 - WC-SEC-2 Final Pre-Launch Security Audit: implemented (PR #9)
+- WC-08 German UI + Lightbox Centering: implemented (PR #10)
 
 ## Working agreements
 See AGENTS.md. Content rules are absolute (no plaintext personal

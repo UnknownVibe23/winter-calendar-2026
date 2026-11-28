@@ -1,4 +1,5 @@
 import type { DoorPhoto } from './content';
+import { doorUnlockDate } from './doors';
 import { TAP_MAX_DURATION_MS, TAP_MAX_MOVEMENT_PX } from './scratch';
 import {
   MIN_ZOOM,
@@ -26,8 +27,24 @@ export interface LightboxHandle {
   onClose: (callback: () => void) => void;
 }
 
+const GERMAN_MONTH_NAMES = [
+  'Januar',
+  'Februar',
+  'März',
+  'April',
+  'Mai',
+  'Juni',
+  'Juli',
+  'August',
+  'September',
+  'Oktober',
+  'November',
+  'Dezember',
+];
+
 export function lightboxHeader(n: number): string {
-  return `Door ${n} — December ${n}`;
+  const date = doorUnlockDate(n);
+  return `Tür ${n} — ${date.getDate()}. ${GERMAN_MONTH_NAMES[date.getMonth()]}`;
 }
 
 export function photoDataUrl(photo: DoorPhoto): string {
@@ -225,7 +242,7 @@ export function openLightbox(root: HTMLElement, door: LightboxDoor): LightboxHan
   closeButton.type = 'button';
   closeButton.className = 'lightbox-close';
   closeButton.textContent = '×';
-  closeButton.setAttribute('aria-label', 'Close');
+  closeButton.setAttribute('aria-label', 'Schließen');
 
   const parts: HTMLElement[] = [header, closeButton];
 

@@ -14,10 +14,10 @@ const manifest = JSON.parse(
 };
 
 describe('manifest.webmanifest', () => {
-  it('has English name, short_name and description', () => {
-    expect(manifest.name).toBe('Winter Calendar 2026');
-    expect(manifest.short_name).toBe('Winter Calendar');
-    expect(manifest.description).toBe('An advent calendar with 24 doors until Christmas Eve');
+  it('has German name, short_name and description', () => {
+    expect(manifest.name).toBe('Adventskalender 2026');
+    expect(manifest.short_name).toBe('Adventskalender');
+    expect(manifest.description).toBe('Adventskalender mit 24 Türchen bis Heiligabend');
   });
 
   it('parses as JSON and lists exactly 4 icon entries', () => {

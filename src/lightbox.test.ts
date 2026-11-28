@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderApp } from './app';
 import type { Content } from './content';
@@ -42,7 +44,7 @@ describe('openLightbox', () => {
     const overlay = overlayOf(root);
     expect(overlay.getAttribute('role')).toBe('dialog');
     expect(overlay.getAttribute('aria-modal')).toBe('true');
-    expect(root.querySelector('.lightbox-header')?.textContent).toBe('Door 5 — December 5');
+    expect(root.querySelector('.lightbox-header')?.textContent).toBe('Tür 5 — 5. Dezember');
     const img = root.querySelector<HTMLImageElement>('img.lightbox-photo');
     expect(img?.src).toBe('data:image/jpeg;base64,QUJDREVGR0g=');
     expect(root.querySelector('.lightbox-text')?.textContent).toBe('Placeholder number 5');
@@ -67,7 +69,7 @@ describe('openLightbox', () => {
   it('closes via the × button', () => {
     openLightbox(root, { n: 1, text: 'x' });
     const closeButton = root.querySelector<HTMLButtonElement>('.lightbox-close');
-    expect(closeButton?.getAttribute('aria-label')).toBe('Close');
+    expect(closeButton?.getAttribute('aria-label')).toBe('Schließen');
     closeButton?.click();
     expect(root.querySelector('.lightbox-overlay')).toBeNull();
   });
@@ -115,7 +117,8 @@ describe('openLightbox', () => {
   });
 
   it('builds the header and photo data URL helpers', () => {
-    expect(lightboxHeader(24)).toBe('Door 24 — December 24');
+    expect(lightboxHeader(13)).toBe('Tür 13 — 13. Dezember');
+    expect(lightboxHeader(24)).toBe('Tür 24 — 24. Dezember');
     expect(photoDataUrl({ name: '01.jpg', w: 1, h: 1, data: 'AAE=', thumb: 'QkJE' })).toBe(
       'data:image/jpeg;base64,AAE=',
     );
@@ -257,14 +260,14 @@ describe('renderApp door opening', () => {
     renderApp(container, content, DEC_5);
     doorButton(5).click();
     const overlay = overlayOf(container);
-    expect(container.querySelector('.lightbox-header')?.textContent).toBe('Door 5 — December 5');
+    expect(container.querySelector('.lightbox-header')?.textContent).toBe('Tür 5 — 5. Dezember');
     expect(container.querySelector<HTMLImageElement>('img.lightbox-photo')?.src).toBe(
       'data:image/jpeg;base64,QUJDREVGR0g=',
     );
     expect(container.querySelector('.lightbox-text')?.textContent).toBe('Placeholder number 5');
     expect(localStorage.getItem('wc.opened')).toBe('[5]');
     expect(doorButton(5).classList.contains('door--opened')).toBe(true);
-    expect(doorButton(5).getAttribute('aria-label')).toBe('Door 5, opened');
+    expect(doorButton(5).getAttribute('aria-label')).toBe('Tür 5, geöffnet');
     overlay.querySelector<HTMLButtonElement>('.lightbox-close')?.click();
     expect(container.querySelector('.lightbox-overlay')).toBeNull();
   });
@@ -286,7 +289,7 @@ describe('renderApp door opening', () => {
     renderApp(container, content, DEC_5);
     const door = doorButton(5);
     expect(door.classList.contains('door--opened')).toBe(true);
-    expect(door.getAttribute('aria-label')).toBe('Door 5, opened');
+    expect(door.getAttribute('aria-label')).toBe('Tür 5, geöffnet');
     expect(door.querySelector<HTMLImageElement>('img.door-thumb')?.src).toBe(
       'data:image/jpeg;base64,VUhVTUI=',
     );
@@ -298,5 +301,42 @@ describe('renderApp door opening', () => {
     doorButton(9).click();
     expect(container.querySelector('.lightbox-overlay')).toBeNull();
     expect(localStorage.getItem('wc.opened')).toBeNull();
+  });
+});
+
+describe('lightbox text alignment (src/lightbox.css)', () => {
+  const css = readFileSync(path.join(process.cwd(), 'src', 'lightbox.css'), 'utf8');
+
+  function ruleBody(selector: string): string {
+    const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const match = new RegExp(`${escaped}\\s*\\{([^}]*)\\}`).exec(css);
+    expect(match, `missing CSS rule for ${selector}`).not.toBeNull();
+    return match![1];
+  }
+
+  it('centers the lightbox door title and the door text horizontally', () => {
+    expect(ruleBody('.lightbox-header')).toMatch(/text-align:\s*center/);
+    expect(ruleBody('.lightbox-text')).toMatch(/text-align:\s*center/);
+  });
+
+  it('centers the door title across the FULL lightbox width (symmetric gutters, no asymmetric margin)', () => {
+    const header = ruleBody('.lightbox-header');
+    const padding = /padding:\s*([^;]+);/.exec(header)?.[1].trim();
+    expect(padding).toBe('0 44px');
+    const margin = /margin:\s*([^;]+);/.exec(header)?.[1].trim();
+    expect(margin).toBe('0 0 12px');
+  });
+
+  it('keeps the close button positioned independently of the title flow', () => {
+    const close = ruleBody('.lightbox-close');
+    expect(close).toMatch(/position:\s*absolute/);
+    expect(close).toMatch(/top:\s*8px/);
+    expect(close).toMatch(/right:\s*8px/);
+  });
+
+  it('keeps the rest of the lightbox card at its current alignment', () => {
+    expect(ruleBody('.lightbox')).not.toMatch(/text-align/);
+    expect(ruleBody('.lightbox-photo')).not.toMatch(/text-align/);
+    expect(ruleBody('.lightbox-close')).not.toMatch(/text-align/);
   });
 });

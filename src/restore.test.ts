@@ -82,12 +82,12 @@ describe('restore modal wiring', () => {
     return { now: DEC_6, onRestored };
   }
 
-  it('renders the options button at the bottom with the English label', () => {
+  it('renders the options button at the bottom with the German label', () => {
     renderRestoreOptions(root, options());
     const button = root.querySelector<HTMLButtonElement>('button.options-restore');
     expect(button).not.toBeNull();
     expect(button?.textContent).toBe(RESTORE_BUTTON_TEXT);
-    expect(button?.textContent).toBe('Restore opened doors');
+    expect(button?.textContent).toBe('Geöffnete Türchen wiederherstellen');
     expect(root.lastElementChild?.classList.contains('calendar-options')).toBe(true);
   });
 
@@ -100,7 +100,7 @@ describe('restore modal wiring', () => {
     expect(overlay?.getAttribute('aria-modal')).toBe('true');
     expect(root.querySelector('.restore-text')?.textContent).toBe(RESTORE_MODAL_TEXT);
     expect(root.querySelector('.restore-text')?.textContent).toContain(
-      'It opens all doors up to today, without opening effects. This cannot be undone.',
+      'Es öffnet alle Türchen bis heute, ohne Öffnungseffekte. Das kann nicht rückgängig gemacht werden.',
     );
     expect(root.querySelector<HTMLButtonElement>('.restore-cancel')?.textContent).toBe(
       RESTORE_CANCEL_TEXT,
@@ -108,7 +108,7 @@ describe('restore modal wiring', () => {
     expect(root.querySelector<HTMLButtonElement>('.restore-confirm')?.textContent).toBe(
       RESTORE_CONFIRM_TEXT,
     );
-    expect(root.querySelector('.restore-confirm')?.textContent).toBe('OK, restore');
+    expect(root.querySelector('.restore-confirm')?.textContent).toBe('OK, wiederherstellen');
   });
 
   it('Cancel closes the modal and changes nothing', () => {

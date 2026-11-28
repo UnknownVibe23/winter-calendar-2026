@@ -1685,4 +1685,54 @@
   Low/Info findings are documented in the report for the planner to rule on
   after review, not fixed. **Alternatives considered:** speculative
   hardening (rejected by the card's fix policy). **Decided-by:** coding-agent.
-  **Status:** Proposed in PR #9
+  **Status:** Accepted in PR #9
+- **Context:** planner ruling 2026-11-28 on the user-visible UI language,
+  superseding the 2026-11-25 English-UI ruling behind the WC-04 English
+  strings (index.html, manifest, header, login, lightbox, restore,
+  aria-labels).
+  **Decision:** all user-visible UI strings are German (implemented in
+  WC-08); code, comments, identifiers, docs, decisions entries, commit
+  messages and the PR body stay English; door content is data and is not
+  touched. The lockout / escalating-delay surface on the login button
+  stays the language-neutral mm:ss countdown.
+  **Alternatives considered:** keeping the English UI (rejected by the
+  2026-11-28 ruling); translating door content as well (rejected: content
+  is data). **Decided-by:** planner. **Status:** Proposed in PR #10
+- **Context:** WC-08 item 1 — horizontal alignment of the lightbox texts.
+  **Decision:** `.lightbox-header` keeps its existing `text-align: center`
+  and `.lightbox-text` gains `text-align: center` in `src/lightbox.css`;
+  nothing else in the lightbox or anywhere else changes alignment
+  (door grid numbers, header, login screen untouched). Asserted by new
+  tests in `src/lightbox.test.ts` that read the CSS rules and check
+  `text-align: center` on exactly those two selectors.
+  **Alternatives considered:** centering via inline styles in
+  `lightbox.ts` (rejected: styling stays in the stylesheet); centering the
+  whole card (rejected: outside the card's scope). **Decided-by:**
+  coding-agent. **Status:** Proposed in PR #10
+- **Context:** WC-08 German UI pass — wording for strings the card's
+  glossary does not fix, the lightbox date format, the lockout surface,
+  and display-font umlaut coverage.
+  **Decision:** header/countdown "Adventskalender", "N Tage bis
+  Heiligabend" / "1 Tag bis Heiligabend", "Heiligabend!", "Fröhliche
+  Weihnachten!"; door aria-labels "Tür n, geöffnet" / "Tür n, öffnet heute"
+  / "Tür n, verschlossen" / "Tür n, jetzt öffnen"; lightbox title format
+  `Tür %n — %d. %B` with German month names (GERMAN_MONTH_NAMES table +
+  doorUnlockDate), close button "Schließen"; restore button "Geöffnete
+  Türchen wiederherstellen", modal text "Geöffnete Türchen
+  wiederherstellen — Verwende das, wenn du deine Browserdaten gelöscht
+  hast. Es öffnet alle Türchen bis heute, ohne Öffnungseffekte. Das kann
+  nicht rückgängig gemacht werden.", "Abbrechen", "OK, wiederherstellen";
+  index.html meta description "Adventskalender 2026 – 24 Türchen bis
+  Heiligabend"; manifest description "Adventskalender mit 24 Türchen bis
+  Heiligabend". The lockout countdown stays mm:ss (language-neutral, no
+  words). No stay-logged-in control exists — the session is saved
+  unconditionally on successful login — so there is no such label to
+  translate (flagged as a PR open question). Font coverage: both committed
+  Mountains of Christmas woff2 files (400 and 700, latin subsets) were
+  inspected via their cmap tables (woff2 directory + brotli decompress):
+  ä ö ü ß (and Ä Ö Ü, em dash —, ×) are all PRESENT, so real umlauts are
+  used in every UI string and no fallback-ladder adaptation (rewording or
+  transliteration) was needed.
+  **Alternatives considered:** transliteration (ae/oe/ue/ss) or rewording
+  to avoid umlauts — not needed, the display font covers them.
+  **Decided-by:** coding-agent. **Status:** Proposed in PR #10
