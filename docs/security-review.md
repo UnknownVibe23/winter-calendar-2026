@@ -172,6 +172,7 @@ fix policy.
 | B4 | Scene + calendar-item logic | PASS | Stages: `earnedStages(opened)` = first N of 1..24 with `openedDoorCount` clamped to integers 1..24 (`src/scene-stages.ts`); `syncSceneStages`/`revealSceneStages` toggle classes on `g.scene-stage[data-stage=N]`. Date gating: wreath Nov 29 2026 (`FIRST_ADVENT`), tree Dec 1 (`TREE_START`), stockings Dec 16 (`STOCKINGS_START`) + stage ≥14 (`src/calendar-items.ts`). Opened-memory: `loadOpened` validates shape on read (try/catch JSON, `Array.isArray`, per-entry integer check; garbage cases tested in `src/doors.test.ts`). Frost/tint/glow: deterministic seeded PRNG (`src/frost.ts`, `src/snow.ts createPrng`), frozen tint table (`src/door-palette.ts`), glow step pure function of the day (`src/glow.ts`); no storage, no DOM sinks. | Info: `loadOpened` accepts any integer (e.g. 999) — inert, every consumer clamps to 1..24 |
 | B5 | decisions.md entries since WC-SEC | PASS | Read every entry after the WC-SEC block; security-relevant rulings verified against code: session-fallback-on-failed-decrypt (`src/main.ts`), lockout cosmetic + `wc.attempts`/`wc.until` + reset on success (`src/lockout.ts`, `src/login.ts`), bundle fetch `${BASE_URL}content.enc` (`src/login.ts:15`), encoder refuses when `content/` is not git-ignored in real mode (`scripts/encode.mjs` `checkContentIgnored`), SW strategy/version/precache/registration decisions match `public/sw.js`, `public/sw-core.js`, `src/main.ts`, schema stays `v:1 {v,doors}` (`src/content.ts`), graceful degradation returns null (`src/scratch-canvas.ts`). | None |
 | B6 | Tooling: npm audit + repo scanning | PASS (no new advisories) | `npm audit --json`: totals {critical 3, high 1, moderate 1, total 5} — the same 5 known dev-only packages (vitest, tinypool, @vitest/mocker, happy-dom, sharp); `npm audit --omit=dev` → 0 findings. No NEW advisories beyond the 5 (the via-lists under happy-dom/sharp list additional GHSAs, all inside the same 5 deferred dev-only packages and cleared by the same post-Dec-26 tooling pass; locked ruling respected: not fixed, no auto-PRs). Repo scanning: CodeQL check-runs on `main@ca71ab4c` ("Analyze (actions)", "Analyze (javascript-typescript)") completed `success`; the alert-level code-scanning API returns 403 for the available token, so alert detail was not reachable from the sandbox — noted. | None |
+| B6-fix | CodeQL alert "Workflow does not contain permissions" (Medium, `.github/workflows/ci.yml:15`), raised via the planner ruling rider after the report was written | FIXED in PR #9 | Top-level `permissions: contents: read` added to `.github/workflows/ci.yml` (YAML re-validated); every other file in `.github/workflows/` checked — `deploy.yml` already carries the full set Pages deploys require (`contents: read`, `pages: write`, `id-token: write`) and was deliberately left unchanged; CI green on the new head. | Fixed in PR #9 (planner ruling) |
 | B7 | Build & deploy surface | PASS | See A5 for build output. `public/` holds only the app shell, `content.enc`, fonts, icons, manifest, sw.js/sw-core.js. `.gitignore` still covers `content/` (plus `reference/`, `dist/`, `node_modules/`, `coverage/`); no `content/` path exists anywhere in history (A4). Workflows: `ci.yml` (checkout/setup-node only) and `deploy.yml` (`permissions: contents:read, pages:write, id-token:write`, official `actions/*` only, no secrets referenced, triggers push-to-main + workflow_dispatch). | None |
 
 ### C. Go-wild findings (attack surface beyond the card's list)
@@ -195,10 +196,11 @@ fix policy.
 |----------|-------|-------|
 | Critical | 0 | — |
 | High | 0 | — |
-| Medium | 0 | — |
+| Medium | 1 | B6-fix: workflow-permissions CodeQL alert — fixed in PR #9 |
 | Low | 2 | C6 (no CSP / frame-ancestors), C7 (unauthenticated bundle header + unenforced encoder iterations) |
 | Info | 10 | A2, A4, B4, B6 scan note, C1, C2, C3, C4, C5, C8, C9, C10 (PASS / accepted) |
 
-No Critical or High finding → **no code changes on this branch**, per the
-card's fix policy. Quality gates at session end: `npm test` 438/438,
-`npm run lint` clean, `npm run build` clean.
+No Critical or High finding. The single Medium code-scanning alert
+(workflow permissions) was fixed in PR #9 per planner ruling; the Low/Info
+findings remain report-only for the planner. Quality gates at session end:
+`npm test` 438/438, `npm run lint` clean, `npm run build` clean.
