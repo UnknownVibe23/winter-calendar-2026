@@ -1761,4 +1761,4 @@
   the tests (rejected: scope limit is `src/bundle.test.ts` only, and it
   would duplicate the `encode.test.ts` coverage); decrypting the real
   bundle in tests (rejected: hard rule). **Decided-by:** coding-agent.
-  **Status:** Proposed in PR #12
+  **Status:** Accepted in PR #12
