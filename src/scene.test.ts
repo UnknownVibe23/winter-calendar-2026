@@ -5,18 +5,30 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TREE_ELEMENTS, TREE_FOLIAGE_BOTTOM_Y, TREE_FOLIAGE_TOP_Y, TREE_PALETTE_REMAP } from './assets/tree-adapted';
 import { COO_ELEMENTS, COO_PALETTE_REMAP } from './assets/coo-adapted';
 import { REVEAL_MOMENT_MS, REVEAL_PULSES } from './reveal';
-import { contrastRatio } from './door-palette';
+import { contrastRatio, CREAM } from './door-palette';
+import {
+  HEART_ANIMATION_MS,
+  HEART_BBOX,
+  HEART_ORIGIN,
+  HEART_PALETTE,
+  HEART_REMOVE_BUFFER_MS,
+  heartLifetimeMs,
+} from './hearts';
 import { giftsForOpenedDoors } from './gifts';
 import {
   CHAIR_RAIL_Y,
   DOG_SILHOUETTE_PATH,
   DOG_TRANSFORM,
+  GOLD,
+  HEART_PATH,
+  ORANGE,
   ROD_H,
   ROD_W,
   ROD_X,
   ROD_Y,
   TREE_AXIS_X,
   applyRevealMoment,
+  dogHitBox,
   renderScene,
   treeHalfWidthAt,
   revealSceneGifts,
@@ -2211,5 +2223,168 @@ describe('syncSceneStages', () => {
     expect(
       Array.from(scene.querySelectorAll<SVGGElement>('g.scene-stage--earned')).map((stage) => stage.dataset.stage),
     ).toEqual(['1']);
+  });
+});
+
+describe('WC-11 dog petting hit area and heart burst', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it('adds an invisible hit rect directly after the dog, with the padded bbox from the constants', () => {
+    const scene = renderScene(new Set(), DEC_10);
+    const svg = scene.querySelector('svg.living-room-svg') as SVGSVGElement;
+    const dog = scene.querySelector<SVGGElement>('g.scene-dog');
+    const hit = scene.querySelector<SVGRectElement>('rect.scene-dog-hit');
+    expect(hit).not.toBeNull();
+    expect(hit?.getAttribute('fill')).toBe('none');
+    expect(hit?.getAttribute('pointer-events')).toBe('all');
+    expect(hit?.getAttribute('cursor')).toBe('pointer');
+    expect(hit?.getAttribute('aria-hidden')).toBe('true');
+    const children = Array.from(svg.children);
+    expect(children.indexOf(hit as Element)).toBe(children.indexOf(dog as Element) + 1);
+    // the dog itself stays non-focusable with no label (scene svg is decorative)
+    expect(dog?.getAttribute('tabindex')).toBeNull();
+    expect(dog?.getAttribute('aria-label')).toBeNull();
+    expect(hit?.getAttribute('tabindex')).toBeNull();
+    // padded bbox: dog path bbox under DOG_TRANSFORM padded by 8 on every side
+    const box = dogHitBox();
+    expect(box.x).toBeCloseTo(56.05, 5);
+    expect(box.y).toBeCloseTo(209.9, 5);
+    expect(box.width).toBeCloseTo(173.05, 5);
+    expect(box.height).toBeCloseTo(94.3, 5);
+    expect(Number(hit?.getAttribute('x'))).toBeCloseTo(box.x, 5);
+    expect(Number(hit?.getAttribute('y'))).toBeCloseTo(box.y, 5);
+    expect(Number(hit?.getAttribute('width'))).toBeCloseTo(box.width, 5);
+    expect(Number(hit?.getAttribute('height'))).toBeCloseTo(box.height, 5);
+  });
+
+  it('keeps the padded hit box clear of the wreath, the stockings and every stage outside the dog floor zone', () => {
+    // constants: dog bbox [64.05, 217.9 .. 221.1, 296.2], padded by 8
+    const padded: Box = { minX: 56.05, minY: 209.9, maxX: 229.1, maxY: 304.2 };
+    const scene = renderScene(allOpened(), DEC_24);
+    const shapeSel = 'rect, circle, ellipse, line, polygon, path';
+    const wreath = scene.querySelector<SVGGElement>('g.scene-wreath');
+    const stockings = scene.querySelector<SVGGElement>('g.scene-stockings');
+    expect(overlaps(padded, bboxOf(Array.from(wreath?.querySelectorAll(shapeSel) ?? [])))).toBe(false);
+    expect(overlaps(padded, bboxOf(Array.from(stockings?.querySelectorAll(shapeSel) ?? [])))).toBe(false);
+    // date-item anchor coordinates lie outside the padded box
+    const anchors: Array<[number, number]> = [
+      [277, 256], // wreath ring center on the side table
+      [244, 130],
+      [268, 130],
+      [292, 130], // stocking positions
+      [TREE_AXIS_X, TREE_FOLIAGE_TOP_Y], // tree axis / treetop
+    ];
+    for (const [ax, ay] of anchors) {
+      const inside = ax > padded.minX && ax < padded.maxX && ay > padded.minY && ay < padded.maxY;
+      expect(inside).toBe(false);
+    }
+    // every stage that is not under the dog silhouette keeps clear of the pad
+    const clearStages = new Set([
+      '1', '2', '3', '4', '5', '6', '7', '8',
+      '14', '15', '16', '17', '18', '19', '20', '22', '23',
+    ]);
+    for (const stage of Array.from(scene.querySelectorAll<SVGGElement>('g.scene-stage'))) {
+      const stageBox = bboxOf(Array.from(stage.querySelectorAll(shapeSel)));
+      if (clearStages.has(stage.dataset.stage ?? '')) {
+        expect(overlaps(padded, stageBox), `stage ${stage.dataset.stage}`).toBe(false);
+      }
+    }
+  });
+
+  it('pointerdown on the hit area spawns exactly 6 hearts on the svg root and removes them after the animation', () => {
+    vi.useFakeTimers();
+    vi.spyOn(Date, 'now').mockReturnValue(10_000);
+    const scene = renderScene(new Set(), DEC_10);
+    const svg = scene.querySelector('svg.living-room-svg') as SVGSVGElement;
+    const hit = scene.querySelector<SVGRectElement>('rect.scene-dog-hit');
+    hit?.dispatchEvent(new Event('pointerdown'));
+    const hearts = Array.from(scene.querySelectorAll<SVGPathElement>('path.scene-heart'));
+    expect(hearts).toHaveLength(6);
+    for (const heart of hearts) {
+      expect(heart.getAttribute('pointer-events')).toBe('none');
+      expect(heart.getAttribute('aria-hidden')).toBe('true');
+      expect(heart.getAttribute('d')).toBe(HEART_PATH);
+      expect(HEART_PALETTE).toContain(heart.getAttribute('fill'));
+      // appended to the scene svg root (above everything)
+      expect(heart.parentElement?.parentElement).toBe(svg);
+      // positioned above the dog's back via the wrapper transform
+      const transform = heart.parentElement?.getAttribute('transform') ?? '';
+      const tm = /translate\((-?[\d.]+) (-?[\d.]+)\) scale\((-?[\d.]+)\)/.exec(transform);
+      expect(tm).not.toBeNull();
+      const startX = Number(tm?.[1]);
+      const startY = Number(tm?.[2]);
+      expect(startY).toBe(HEART_ORIGIN.y);
+      expect(startX).toBeGreaterThanOrEqual(HEART_ORIGIN.x - 26);
+      expect(startX).toBeLessThanOrEqual(HEART_ORIGIN.x + 26);
+    }
+    // still in flight just before the lifetime ends, removed afterwards (no leaks)
+    vi.advanceTimersByTime(heartLifetimeMs() - 1);
+    expect(scene.querySelectorAll('path.scene-heart')).toHaveLength(6);
+    vi.advanceTimersByTime(2);
+    expect(scene.querySelectorAll('path.scene-heart')).toHaveLength(0);
+  });
+
+  it('a pointerdown within the cooldown spawns nothing; at exactly 600ms one new burst replaces the old', () => {
+    vi.useFakeTimers();
+    let now = 5_000;
+    vi.spyOn(Date, 'now').mockImplementation(() => now);
+    const scene = renderScene(new Set(), DEC_10);
+    const hit = scene.querySelector<SVGRectElement>('rect.scene-dog-hit');
+    hit?.dispatchEvent(new Event('pointerdown'));
+    expect(scene.querySelectorAll('path.scene-heart')).toHaveLength(6);
+    now = 5_000 + 599;
+    hit?.dispatchEvent(new Event('pointerdown'));
+    expect(scene.querySelectorAll('path.scene-heart')).toHaveLength(6);
+    now = 5_000 + 600;
+    hit?.dispatchEvent(new Event('pointerdown'));
+    // at most one burst in flight: the old hearts were removed, still exactly 6
+    expect(scene.querySelectorAll('path.scene-heart')).toHaveLength(6);
+  });
+
+  it('reduced motion spawns exactly one static heart (opacity-only, no movement) and removes it', () => {
+    vi.useFakeTimers();
+    const spy = vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true } as MediaQueryList);
+    vi.spyOn(Date, 'now').mockReturnValue(0);
+    const scene = renderScene(new Set(), DEC_10);
+    const hit = scene.querySelector<SVGRectElement>('rect.scene-dog-hit');
+    hit?.dispatchEvent(new Event('pointerdown'));
+    const hearts = Array.from(scene.querySelectorAll<SVGPathElement>('path.scene-heart'));
+    expect(hearts).toHaveLength(1);
+    expect(hearts[0].classList.contains('scene-heart--static')).toBe(true);
+    expect(hearts[0].getAttribute('style') ?? '').not.toContain('--heart-rise');
+    expect(hearts[0].getAttribute('style') ?? '').not.toContain('--heart-drift');
+    const transform = hearts[0].parentElement?.getAttribute('transform') ?? '';
+    expect(transform).toContain('translate(' + HEART_ORIGIN.x + ' ' + (HEART_ORIGIN.y - 8) + ')');
+    vi.advanceTimersByTime(HEART_ANIMATION_MS + HEART_REMOVE_BUFFER_MS + 1);
+    expect(scene.querySelectorAll('path.scene-heart')).toHaveLength(0);
+    spy.mockRestore();
+  });
+
+  it('heart CSS: 900ms rise+fade keyframes with per-heart drift/rise, opacity-only static fallback, reduced-motion gated', () => {
+    const css = readFileSync(path.join(process.cwd(), 'src', 'styles', 'scene.css'), 'utf8');
+    expect(css).toMatch(/\.scene-heart\s*\{[^}]*animation:\s*scene-heart-rise 900ms/);
+    const rise = /@keyframes scene-heart-rise \{[\s\S]*?\n\}/.exec(css)?.[0] ?? '';
+    expect(rise).toContain('opacity');
+    expect(rise).toContain('var(--heart-drift');
+    expect(rise).toContain('var(--heart-rise');
+    expect(css).toMatch(/\.scene-heart--static\s*\{[^}]*animation:\s*scene-heart-fade 900ms/);
+    const fade = /@keyframes scene-heart-fade \{[\s\S]*?\n\}/.exec(css)?.[0] ?? '';
+    expect(fade).toContain('opacity');
+    expect(fade).not.toContain('transform');
+    const reduced = /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*?\n\}/.exec(css)?.[0] ?? '';
+    expect(reduced).toContain('.scene-heart:not(.scene-heart--static)');
+    expect(reduced).toContain('animation: none');
+  });
+
+  it('heart palette and shape come only from existing scene color constants and the documented extents', () => {
+    expect([...HEART_PALETTE]).toEqual([GOLD, CREAM, ORANGE]);
+    const heartBox = bboxOfPoints(pathPoints(HEART_PATH));
+    expect(heartBox.minX).toBeCloseTo(HEART_BBOX.minX, 5);
+    expect(heartBox.maxX).toBeCloseTo(HEART_BBOX.maxX, 5);
+    expect(heartBox.minY).toBeCloseTo(HEART_BBOX.minY, 5);
+    expect(heartBox.maxY).toBeCloseTo(HEART_BBOX.maxY, 5);
   });
 });

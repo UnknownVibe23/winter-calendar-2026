@@ -1761,4 +1761,56 @@
   the tests (rejected: scope limit is `src/bundle.test.ts` only, and it
   would duplicate the `encode.test.ts` coverage); decrypting the real
   bundle in tests (rejected: hard rule). **Decided-by:** coding-agent.
-  **Status:** Proposed in PR #12
+  **Status:** Accepted in PR #12
+
+- **Context:** WC-11: where the invisible petting hit area around the dog
+  silhouette lives and how big it is.
+  **Decision:** `dogHitBox()` in `src/scene.ts` computes the bounding box of
+  `DOG_SILHOUETTE_PATH` under `DOG_TRANSFORM` by pure arithmetic on the two
+  constants (no runtime `getBBox()`), pads it by 8 scene units on every side
+  (x 56.05, y 209.9, w 173.05, h 94.3), and renders it as a transparent
+  (`fill="none"`, `pointer-events="all"`, `cursor="pointer"`,
+  `aria-hidden="true"`) `rect.scene-dog-hit` appended directly after
+  `baseDog()` in the svg assembly, so it sits above the dog and below nothing
+  interactive; the dog itself stays non-focusable. Note: with the approved
+  placement (the dog covers x 64-221 on the rug) the padded box necessarily
+  overlaps the floor-level items the dog stands in front of (stages 9-13, 21,
+  24 and the tree skirt / gift pile at the floor); it stays clear of the
+  wreath, the stockings and all wall/window stages, which the scene test
+  asserts from the constants.
+  **Alternatives considered:** runtime `getBBox()` (rejected: not
+  unit-testable from the constants); a smaller padding (rejected: card fixes
+  8 units). **Decided-by:** coding-agent. **Status:** Proposed in PR #13
+- **Context:** WC-11: the heart burst colors.
+  **Decision:** `HEART_PALETTE` in `src/hearts.ts` is
+  `['#d9a441', '#f3e2c3', '#e07b39']` — exactly the existing scene color
+  constants GOLD and ORANGE from `src/scene.ts` and CREAM from
+  `src/door-palette.ts` (a scene test asserts the values match those
+  constants); hearts pick one of the three via the seeded `paletteIndex`.
+  **Alternatives considered:** adding a new heart-only color (rejected: card
+  allows only existing scene constants). **Decided-by:** coding-agent.
+  **Status:** Proposed in PR #13
+- **Context:** WC-11: the heart shape and sizes.
+  **Decision:** one flat vector heart path (`HEART_PATH` in `src/scene.ts`,
+  ~17.2 x 14 local units, no filters, no gradients, drawn like the other flat
+  vector items), placed by a wrapper `translate(x y) scale(s)` per heart with
+  seeded `scale` in [0.5, 1] from `planHeartBurst`, burst origin fixed at
+  (142, 226) — just above the dog silhouette's back — with per-heart
+  `offsetX` in [-26, 26], signed `drift` in [-14, 14], `rise` in [36, 62] and
+  `delayMs` in [0, 140], so every heart starts above the dog's back and never
+  leaves the 360x300 scene box (asserted in tests). **Alternatives
+  considered:** varying heart shapes per burst (rejected: one approved flat
+  shape, sizes vary only). **Decided-by:** coding-agent. **Status:** Proposed
+  in PR #13
+- **Context:** WC-11: behavior under `prefers-reduced-motion: reduce`.
+  **Decision:** the burst is skipped entirely and exactly ONE static heart is
+  spawned at a fixed spot above the dog (translate(142 218) scale(0.9)),
+  fading in and out over the same ~900ms via the opacity-only
+  `scene-heart-fade` keyframes (no movement), then removed from the DOM;
+  moving hearts are additionally disabled in CSS under the reduced-motion
+  media query (`.scene-heart:not(.scene-heart--static) { animation: none }`),
+  so reduced motion never hides content and never leaves a persistent
+  change. **Alternatives considered:** no reaction at all under reduced
+  motion (rejected: card requires the single static heart); a persistent
+  heart (rejected: card forbids persistent changes). **Decided-by:**
+  coding-agent. **Status:** Proposed in PR #13
