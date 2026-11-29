@@ -27,6 +27,7 @@ Single intended user.
 - WC-08 German UI + Lightbox Centering: implemented (PR #10)
 - WC-09 Deploy Retry Workaround: implemented (PR #11)
 - WC-10 Post-Finalization Bundle Tests: implemented (PR #12)
+- WC-11 Dog Petting Hearts: implemented (PR #13)
 
 ## Working agreements
 See AGENTS.md. Content rules are absolute (no plaintext personal
