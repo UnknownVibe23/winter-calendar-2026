@@ -5,6 +5,15 @@ import { calendarItemsForDate, stockingsVisibleForDate } from './calendar-items'
 import { decemberDayForDate } from './doors';
 import { GIFT_SLOTS, giftSpecForIndex, giftsForOpenedDoors } from './gifts';
 import { glowStepForDay } from './glow';
+import {
+  HEART_ANIMATION_MS,
+  HEART_ORIGIN,
+  HEART_PALETTE,
+  HEART_REMOVE_BUFFER_MS,
+  canSpawn,
+  heartLifetimeMs,
+  planHeartBurst,
+} from './hearts';
 import { REVEAL_MOMENT_MS, revealItemsForDate, revealStars, starPath } from './reveal';
 import { SCENE_STAGE_COUNT, earnedStages, openedDoorCount } from './scene-stages';
 import { createPrng } from './snow';
@@ -23,9 +32,9 @@ const SKY = '#3a5680';
 const SKYLINE = '#0a1830';
 const WINDOW_PANE_CLIP_ID = 'window-pane-clip';
 const SKYLINE_STAGE = 3;
-const GOLD = '#d9a441';
+export const GOLD = '#d9a441';
 const GOLD_CREAM = '#c9a24b';
-const ORANGE = '#e07b39';
+export const ORANGE = '#e07b39';
 const RED = '#7a1f2b';
 const PINE = '#1e4d2b';
 const PLUM = '#4a2545';
@@ -1317,6 +1326,152 @@ function baseDog(): SVGGElement {
   return dog;
 }
 
+const DOG_HIT_PADDING = 8;
+
+export interface SceneBox {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/**
+ * Invisible hit area around the dog silhouette: the bounding box of
+ * DOG_SILHOUETTE_PATH under DOG_TRANSFORM (pure arithmetic on the two
+ * constants, no runtime getBBox), padded by 8 scene units on every side.
+ */
+export function dogHitBox(): SceneBox {
+  const nums = (DOG_SILHOUETTE_PATH.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  for (let index = 0; index + 1 < nums.length; index += 2) {
+    minX = Math.min(minX, nums[index]);
+    minY = Math.min(minY, nums[index + 1]);
+    maxX = Math.max(maxX, nums[index]);
+    maxY = Math.max(maxY, nums[index + 1]);
+  }
+  const m = /translate\(\s*(-?[\d.]+)\s+(-?[\d.]+)\s*\)\s*scale\(\s*(-?[\d.]+)\s+(-?[\d.]+)\s*\)/.exec(
+    DOG_TRANSFORM,
+  );
+  if (m === null) {
+    throw new Error(`unexpected dog transform: ${DOG_TRANSFORM}`);
+  }
+  const tx = Number(m[1]);
+  const ty = Number(m[2]);
+  const sx = Number(m[3]);
+  const sy = Number(m[4]);
+  const left = Math.min(tx + sx * minX, tx + sx * maxX) - DOG_HIT_PADDING;
+  const top = Math.min(ty + sy * minY, ty + sy * maxY) - DOG_HIT_PADDING;
+  const right = Math.max(tx + sx * minX, tx + sx * maxX) + DOG_HIT_PADDING;
+  const bottom = Math.max(ty + sy * minY, ty + sy * maxY) + DOG_HIT_PADDING;
+  return { x: left, y: top, width: right - left, height: bottom - top };
+}
+
+/**
+ * Small flat vector heart (no filter, no gradient), local extents match
+ * HEART_BBOX from src/hearts.ts, origin at the top dip.
+ */
+export const HEART_PATH =
+  'M0 2.8 C-0.7 0.9 -2.3 -0.6 -4.1 -0.6 C-7.1 -0.6 -8.6 1.6 -8.6 4 C-8.6 7.5 -4.9 9.9 0 13.4 C4.9 9.9 8.6 7.5 8.6 4 C8.6 1.6 7.1 -0.6 4.1 -0.6 C2.3 -0.6 0.7 0.9 0 2.8 Z';
+
+function removeHearts(svg: SVGSVGElement): void {
+  for (const heart of Array.from(svg.querySelectorAll('path.scene-heart'))) {
+    heart.parentElement?.remove();
+  }
+}
+
+/**
+ * One heart burst appended to the scene svg root (above everything): 6 flat
+ * hearts rising and fading over ~900ms via CSS, then removed from the DOM.
+ * Hearts still in flight are removed first, so at most one burst is ever in
+ * the DOM (no leaks, no unbounded growth).
+ */
+function spawnHeartBurst(svg: SVGSVGElement, seed: number): void {
+  removeHearts(svg);
+  const wraps: SVGGElement[] = [];
+  for (const spec of planHeartBurst(seed)) {
+    const wrap = svgEl('g', {
+      transform: `translate(${HEART_ORIGIN.x + spec.offsetX} ${HEART_ORIGIN.y}) scale(${spec.scale})`,
+    });
+    wrap.append(
+      svgEl('path', {
+        d: HEART_PATH,
+        fill: HEART_PALETTE[spec.paletteIndex],
+        class: 'scene-heart',
+        'aria-hidden': 'true',
+        'pointer-events': 'none',
+        style: `--heart-drift:${spec.drift}px;--heart-rise:${spec.rise}px;animation-delay:${spec.delayMs}ms`,
+      }),
+    );
+    svg.append(wrap);
+    wraps.push(wrap);
+  }
+  window.setTimeout(() => {
+    for (const wrap of wraps) {
+      wrap.remove();
+    }
+  }, heartLifetimeMs());
+}
+
+/**
+ * Reduced-motion fallback: exactly ONE static heart at a fixed spot above
+ * the dog, fading in and out over the same ~900ms (opacity only, no
+ * movement), then removed — no persistent change.
+ */
+function spawnStaticHeart(svg: SVGSVGElement): void {
+  removeHearts(svg);
+  const wrap = svgEl('g', {
+    transform: `translate(${HEART_ORIGIN.x} ${HEART_ORIGIN.y - 8}) scale(0.9)`,
+  });
+  wrap.append(
+    svgEl('path', {
+      d: HEART_PATH,
+      fill: HEART_PALETTE[0],
+      class: 'scene-heart scene-heart--static',
+      'aria-hidden': 'true',
+      'pointer-events': 'none',
+    }),
+  );
+  svg.append(wrap);
+  window.setTimeout(() => {
+    wrap.remove();
+  }, HEART_ANIMATION_MS + HEART_REMOVE_BUFFER_MS);
+}
+
+/**
+ * Invisible hit rect directly above the dog silhouette: transparent fill,
+ * pointer-events all, pointer cursor, padded dog bbox. A pointerdown on it
+ * spawns a heart burst (cooldown-gated) — decoration only, no state, and
+ * the dog itself stays non-focusable (the whole scene svg is decorative).
+ */
+function wireDogHitArea(svg: SVGSVGElement): SVGRectElement {
+  const box = dogHitBox();
+  const hit = rect(box.x, box.y, box.width, box.height, 'none', {
+    class: 'scene-dog-hit',
+    'pointer-events': 'all',
+    cursor: 'pointer',
+    'aria-hidden': 'true',
+  });
+  let lastSpawnAt: number | null = null;
+  let seed = 0;
+  hit.addEventListener('pointerdown', () => {
+    const now = Date.now();
+    if (!canSpawn(now, lastSpawnAt)) {
+      return;
+    }
+    lastSpawnAt = now;
+    if (prefersReducedMotion()) {
+      spawnStaticHeart(svg);
+    } else {
+      spawnHeartBurst(svg, seed);
+      seed += 1;
+    }
+  });
+  return hit;
+}
+
 const STAGE_BUILDERS: Array<() => SVGGElement> = [
   stage1WindowFrame,
   stage2FrostedPanes,
@@ -1376,8 +1531,11 @@ export function renderScene(opened: Set<number>, now: Date): HTMLElement {
     }
     if (index === SCENE_STAGE_COUNT - 1) {
       // the dog stands on the rug (stage 9), so it is drawn above the
-      // furniture stages but under the stage-24 hat/gift on its geometry
+      // furniture stages but under the stage-24 hat/gift on its geometry;
+      // the invisible hit rect sits directly above the dog, below nothing
+      // interactive
       svg.append(baseDog());
+      svg.append(wireDogHitArea(svg));
     }
     const stageGroup = STAGE_BUILDERS[index]();
     stageGroup.classList.add('scene-stage');

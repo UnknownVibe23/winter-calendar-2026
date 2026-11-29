@@ -175,7 +175,47 @@
     animation: none;
   }
 
+  /* moving heart bursts are disabled; the single static heart keeps its
+     opacity-only fade (WC-11) */
+  .scene-heart:not(.scene-heart--static) {
+    animation: none;
+  }
+
   /* the three quavers and their halos stay fully visible, static (WC-06T9) */
+}
+
+.scene-heart {
+  animation: scene-heart-rise 900ms ease-out forwards;
+}
+
+@keyframes scene-heart-rise {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--heart-drift, 0px), calc(-1 * var(--heart-rise, 40px)));
+  }
+}
+
+.scene-heart--static {
+  animation: scene-heart-fade 900ms ease-in-out forwards;
+}
+
+@keyframes scene-heart-fade {
+  0% {
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
 }
 
 .scene-dog {
