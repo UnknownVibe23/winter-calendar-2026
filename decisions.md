@@ -1814,3 +1814,21 @@
   motion (rejected: card requires the single static heart); a persistent
   heart (rejected: card forbids persistent changes). **Decided-by:**
   coding-agent. **Status:** Accepted in PR #13
+
+- **Context:** WC-SEC-3: the sandbox has no raw HTTP egress (curl/DNS
+  blocked) and the available web tools refuse non-HTML bodies, so the
+  live `content.enc` could not be fetched byte-for-byte and no browser
+  was available for in-page dummy login attempts.
+  **Decision:** live-bundle integrity is verified through the
+  deployed-artifact chain (successful "Deploy to GitHub Pages" run on
+  the exact base head `c9f5f702` + `dist/content.enc` byte-identical to
+  the committed `public/content.enc` + blob hash/size match), and the
+  login-gate no-oracle check is executed by running the app's exact
+  derivation/decrypt path in Node webcrypto against the live-identical
+  bundle with wrong name / wrong password / both wrong / dummy pair.
+  Method limitations are recorded as Info notes in the WC-SEC-3 section
+  of docs/security-review.md.
+  **Alternatives considered:** skipping the live checks (rejected: the
+  card makes them the core of SEC-3); guessing HTTP statuses from
+  unreadable fetch results (rejected: unverifiable).
+  **Decided-by:** coding-agent. **Status:** Proposed in PR #14

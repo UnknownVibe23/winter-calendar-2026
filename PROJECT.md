@@ -29,6 +29,7 @@ Single intended user.
 - WC-11 Dog Petting Hearts: implemented (PR #13)
 - Content finalized 2026-11-28 (human action, no card): real encrypted
   bundle deployed and live
+- WC-SEC-3 Final Post-Launch Security Audit: implemented (PR #14)
 
 ## Working agreements
 See AGENTS.md. Content rules are absolute (no plaintext personal
