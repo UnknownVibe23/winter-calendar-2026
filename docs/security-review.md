@@ -204,3 +204,74 @@ No Critical or High finding. The single Medium code-scanning alert
 (workflow permissions) was fixed in PR #9 per planner ruling; the Low/Info
 findings remain report-only for the planner. Quality gates at session end:
 `npm test` 438/438, `npm run lint` clean, `npm run build` clean.
+
+## WC-SEC-3 — final post-launch audit (2026-12-08)
+
+- **Branch / PR:** `task/wc-sec-3` → PR (base `main` @ `c9f5f702`, merge of
+  PR #13). Report-only per card §1: the only changes are docs
+  (`docs/security-review.md`, `PROJECT.md`, `decisions.md` housekeeping).
+- **Auditor role:** white-box re-audit with a red-team mindset against the
+  committed REAL encrypted bundle (`public/content.enc`) as an artifact
+  only. The real name/password pair does not exist in this session and was
+  never requested; all behavior tests used the dummy pair `tester` /
+  `schnee123` or wrong pairs against the real bundle. No plaintext real
+  content or key material was found anywhere (see A4).
+- **Baseline verified before starting:** branch created from `c9f5f702`
+  exactly; `npm test` 461/461 passing; `npm run lint` clean; `npm run build`
+  clean.
+- **Result headline:** 0 Critical, 0 High, 0 Medium, 0 new Low findings.
+  All WC-SEC / WC-SEC-2 checks still green; live-site checks green within
+  sandbox method limits (noted per item).
+
+### A. Full re-run of WC-SEC / WC-SEC-2 checks
+
+| # | Item | Verdict | Evidence | Severity / fix status |
+|---|------|---------|----------|----------------------|
+| A1 | Crypto + no name-existence oracle | PASS | `src/crypto.ts` unchanged: single derivation path `name.trim().toLowerCase()+"\n"+password`, PBKDF2-SHA-256, `DEFAULT_ITERATIONS = 600000`, 16-byte salt, 12-byte IV, AES-256-GCM, one `DecryptError` catch-all. Standalone Node webcrypto run against the committed real bundle: `wrongname/schnee123`, `tester/wrongpass`, `wrongname/wrongpass`, and the dummy pair `tester/schnee123` ALL fail identically with `DecryptError` (timings 88–119 ms, all dominated by the same 600k-iteration KDF — no early-exit signal; name and password are combined before the KDF). `src/login.ts` shows one constant error text for every failure. | None |
+| A2 | Stay-logged-in key in localStorage | PASS (accepted risk, unchanged) | `src/session.ts`: only `wc.key` + `wc.name`; password never stored; invalid base64 → null session → login fallback in `src/main.ts`. Same accepted risk as WC-SEC residual #1. | Info, accepted |
+| A3 | Lockout | PASS (locked decision, not re-litigated) | `src/lockout.ts` unchanged (cosmetic per-device ladder); verified no regression: consumed only by `src/login.ts`. | None |
+| A4 | PII / secrets sweep, FULL history (125 commits) | CLEAN | Every historical version of `public/content.enc` parses with EXACTLY the schema keys `v,alg,iter,salt,iv,ct` (multiline sweep over `git log --all -- public/content.enc`). File-extension inventory of all paths ever committed: only ts/md/css/png/mjs/js/json/yml/woff2/webmanifest/txt/svg/html/gitignore/enc. Credential-pattern scan over every blob in history (`ghp_`, `github_pat_`, `AKIA…`, `-----BEGIN`, `sk-…`, `xox…`) → 0 hits; keyword scan (`password|passwort|secret|token|api key|private key`) → only the documented dummy pair and generic doc/workflow words. Web-upload commit `b425835` ("Finalize content bundle for launch") touches ONLY `public/content.enc` (3+/3- envelope lines). `.gitignore` still covers `content/`, `reference/`, `dist/`, `node_modules`, `coverage`; no `content/` path exists in history. | None |
+| A5 | Secrets in build output | PASS | `npm run build` → `dist/` = index.html, hashed assets js+css, `content.enc` (`cmp` byte-identical to `public/content.enc`, blob `0351bd7c6b28b8cfdb9d61c67d569018ab20ccc9`), fonts, icons, manifest, sw.js, sw-core.js. Secret-pattern grep over `dist/` → only a random-base64 substring false positive inside the ciphertext itself. No `import.meta.env` left in dist. | None |
+| A6 | XSS on every DOM path content touches | PASS | Sink grep over `src/` (non-test), `scripts/`, `index.html`, `public/*.js`: no `innerHTML`/`outerHTML`/`insertAdjacentHTML`/`document.write`/`eval`/`new Function`. Only `img.src` writes are property assignments with the fixed `data:image/jpeg;base64,` prefix (`src/calendar.ts:143` thumbs, `src/lightbox.ts:255` lightbox photo) — mime is structural, payload is GCM-authenticated base64; property assignment never parses HTML. All decrypted strings (door text, German UI strings) go through `textContent`. Scene/hearts SVG via `createElementNS` + `setAttribute` with constant/numeric values. Escaping is structural, not data-dependent. | None |
+
+### B. Surfaces merged since WC-SEC-2
+
+| # | Surface | Verdict | Evidence | Severity / fix status |
+|---|---------|---------|----------|----------------------|
+| B1 | WC-08 German UI | PASS | All UI strings are `textContent` constants (`src/login.ts`, `src/lightbox.ts`, `src/restore.ts`); no string handling introduced any innerHTML/eval-style path (A6 grep). | None |
+| B2 | WC-09 deploy retry (`deploy.yml`, `error_count: 120`) | PASS | `.github/workflows/deploy.yml` permissions block intact and least-privilege: `contents: read`, `pages: write`, `id-token: write`; `error_count` is only the retry budget of the `actions/deploy-pages@v4` step — weakens nothing. `ci.yml` keeps top-level `permissions: contents: read`. | None |
+| B3 | WC-10 state-aware bundle tests | PASS | `src/bundle.test.ts`: the real bundle is NEVER decrypted — only the dummy pair is attempted, and on the finalized real bundle the test asserts `DecryptError`; wrong-password and wrong-name tests assert rejection unconditionally. No real key material or content can appear in tests by construction; suite green (461/461). | None |
+| B4 | WC-11 hearts + dog hit area | PASS | `src/hearts.ts` + `src/scene.ts:1391-1470`: heart specs come from a seeded PRNG over fixed numeric bounds; hearts are injected via `svgEl`/`createElementNS` with constant attributes (path `d`, palette color, numeric `transform`/`style` custom properties); no user-controllable string ever reaches an HTML/style injection path; 600 ms cooldown (`canSpawn`) plus remove-then-spawn caps DOM growth at one burst; no state, no storage, no network. | None |
+| B5 | Real bundle as an artifact | PASS | `public/content.enc` envelope keys exactly `v,alg,iter,salt,iv,ct` (no filenames/dates/usernames/metadata); `v=1`, `alg=PBKDF2-SHA256-AES-GCM`, `iter=600000`; salt 16 B, iv 12 B, ct 6,865,343 B; file 9,153,935 B; git blob `0351bd7c6b28b8cfdb9d61c67d569018ab20ccc9`. `ct` byte histogram flat (counts 26,337–27,227 vs expected 26,818) and Shannon entropy 8.0000 bits/byte — uniform random, no structure. | None |
+
+### C. Live-site attacks (`https://unknownvibe23.github.io/winter-calendar-2026/`)
+
+| # | Check | Verdict | Evidence | Severity / fix status |
+|---|-------|---------|----------|----------------------|
+| C1 | Served-bundle integrity | PASS | Live site responds (login gate renders: "Adventskalender" / Name / Passwort). Deploy run 46263968157 "Deploy to GitHub Pages" on `main@c9f5f702` = `success`; the workflow builds `dist/` from that checkout and `dist/content.enc` is byte-identical to the committed `public/content.enc` (`cmp` clean), blob `0351bd7c6b28b8cfdb9d61c67d569018ab20ccc9`, 9,153,935 bytes — exactly the card's expected live values. Method note: raw HTTP egress is blocked in this sandbox (curl/DNS) and the web tools refuse non-HTML bodies, so the live `content.enc` could not be fetched byte-for-byte; the hash was verified through the deployed-artifact chain (deploy run on the exact head + byte-identical dist copy). | None (Info: method note) |
+| C2 | Dev-only `?date` override | PASS (disabled in prod) | Production bundle compiles `resolveNow` to `function(t=window.location.search,e=!1){if(e){…}}` — the override branch is dead (`e` defaults to false, no caller passes true); no `import.meta.env` remains in dist. Door opening is per-device only (`wc.opened` in localStorage, shape-validated on read). | None |
+| C3 | Deployment footprint | PASS | `dist/` (the deployed artifact) contains only: index.html, hashed `assets/*` js+css, `content.enc`, `sw.js`, `sw-core.js`, `manifest.webmanifest`, `icon.svg`, `icons/*`, `fonts/*`. No `content/`, `scripts/`, `src/`, `package.json`, or `.github/` is deployed. Live probes of `/content/`, `/scripts/encode.mjs`, `/src/main.ts` and a bogus path returned no readable content (consistent with 404; raw status codes not observable from this sandbox). | None (Info: method note) |
+| C4 | Service worker | PASS | Registration only in PROD (`src/main.ts:45`), scope = base path, `importScripts` scope-relative same-origin. `public/sw.js` + `sw-core.js`: `content.enc`/shell/manifest/icons network-first, hashed `assets/*` cache-first, non-GET and cross-origin passthrough; versioned caches `wc-*-v1` with orphan pruning, `skipWaiting()` + `clients.claim()` keep updates invisible. Cache-poisoning reasoning (verified in code + `src/sw-core.test.ts` routing tests; no browser available in sandbox for a live simulation): `networkFirst` always tries `fetch` first and a fresh `response.ok` overwrites the cache entry, so a manipulated cache can never silently substitute for fresh content while online; an offline poisoned copy still fails AES-GCM (`DecryptError` → login), never yields plaintext. | None |
+| C5 | Login gate, dummy attempts | PASS | Live login page serves; against the (byte-identical) live bundle: wrong name, wrong password, both wrong, and the dummy pair all fail with the identical `DecryptError` and one constant UI error — no oracle, no information leak, timings uniform (A1). Lockout engages per device in localStorage (cosmetic by locked design). Manual in-browser attempts were not possible from the sandbox; the equivalent was executed against the live-identical bytes in Node webcrypto. | None (Info: method note) |
+| C6 | Remaining live surface | PASS | `dist/index.html`: no inline scripts, all refs relative/https, no mixed content anywhere in `index.html`/`public/`/`src/` (only the w3.org SVG namespace); manifest uses relative icon paths only; absence of CSP/frame-ancestors headers unchanged — known, accepted GitHub Pages limitation (locked ruling, Info); no regression. | Info (accepted, locked) |
+
+### D. Tooling
+
+| # | Check | Verdict | Evidence | Severity / fix status |
+|---|-------|---------|----------|----------------------|
+| D1 | `npm audit` | PASS (no NEW advisories) | Totals {critical 4, high 1, moderate 1, low 1} across 7 packages — the same deferred dev-only cluster as the locked ruling (tinypool, happy-dom, sharp, plus transitive vitest, @vitest/mocker, cross-spawn, minimatch), all dev-only; zero runtime dependencies (`package.json` has no `dependencies`, dist bundle is self-contained). Nothing new or runtime/bundle-relevant beyond the deferred set; locked ruling respected (not fixed, no auto-PRs). | None |
+| D2 | Repo scanning state | Not reachable | Code-scanning and Dependabot alert APIs return 403 for the available token from this session (same as WC-SEC-2); card noted CodeQL scheduled green as of Dec 7. Latest workflow runs on `main@c9f5f702` (CI, Deploy, Scheduled) all `success`. | Info |
+
+### Findings summary
+
+| Severity | Count | Items |
+|----------|-------|-------|
+| Critical | 0 | — |
+| High | 0 | — |
+| Medium | 0 | — |
+| Low | 0 | no new Low (C6/C7 from WC-SEC-2 remain report-only, unchanged) |
+| Info | 6 | A2 (accepted), C1/C3/C5 method notes, C6 accepted (locked), D2 scan reachability |
+
+No Critical, High, Medium, or new Low finding. Quality gates at session end:
+`npm test` 461/461 (unchanged — no code changed), `npm run lint` clean,
+`npm run build` clean.

@@ -11,8 +11,7 @@ Single intended user.
 - P3 Calendar: door logic, unlock, lightbox, deployment (WC-04)
 - P4 Hardening: white-box security reviews (WC-SEC, WC-SEC-2)
 - P5 Delight: scratch-off opening (WC-05), service worker offline
-  + data diet (WC-SW), living-room scene (WC-06), door-24 finale
-  animation "December Mosaic" (WC-07)
+  + data diet (WC-SW), living-room scene (WC-06)
 
 ## Status
 - WC-01 Bootstrap & Calendar Grid: implemented (PR #1)
@@ -28,6 +27,9 @@ Single intended user.
 - WC-09 Deploy Retry Workaround: implemented (PR #11)
 - WC-10 Post-Finalization Bundle Tests: implemented (PR #12)
 - WC-11 Dog Petting Hearts: implemented (PR #13)
+- Content finalized 2026-11-28 (human action, no card): real encrypted
+  bundle deployed and live
+- WC-SEC-3 Final Post-Launch Security Audit: implemented (PR #14)
 
 ## Working agreements
 See AGENTS.md. Content rules are absolute (no plaintext personal

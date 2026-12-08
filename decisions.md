@@ -1780,7 +1780,7 @@
   asserts from the constants.
   **Alternatives considered:** runtime `getBBox()` (rejected: not
   unit-testable from the constants); a smaller padding (rejected: card fixes
-  8 units). **Decided-by:** coding-agent. **Status:** Proposed in PR #13
+  8 units). **Decided-by:** coding-agent. **Status:** Accepted in PR #13
 - **Context:** WC-11: the heart burst colors.
   **Decision:** `HEART_PALETTE` in `src/hearts.ts` is
   `['#d9a441', '#f3e2c3', '#e07b39']` — exactly the existing scene color
@@ -1789,7 +1789,7 @@
   constants); hearts pick one of the three via the seeded `paletteIndex`.
   **Alternatives considered:** adding a new heart-only color (rejected: card
   allows only existing scene constants). **Decided-by:** coding-agent.
-  **Status:** Proposed in PR #13
+  **Status:** Accepted in PR #13
 - **Context:** WC-11: the heart shape and sizes.
   **Decision:** one flat vector heart path (`HEART_PATH` in `src/scene.ts`,
   ~17.2 x 14 local units, no filters, no gradients, drawn like the other flat
@@ -1800,7 +1800,7 @@
   `delayMs` in [0, 140], so every heart starts above the dog's back and never
   leaves the 360x300 scene box (asserted in tests). **Alternatives
   considered:** varying heart shapes per burst (rejected: one approved flat
-  shape, sizes vary only). **Decided-by:** coding-agent. **Status:** Proposed
+  shape, sizes vary only). **Decided-by:** coding-agent. **Status:** Accepted
   in PR #13
 - **Context:** WC-11: behavior under `prefers-reduced-motion: reduce`.
   **Decision:** the burst is skipped entirely and exactly ONE static heart is
@@ -1813,4 +1813,22 @@
   change. **Alternatives considered:** no reaction at all under reduced
   motion (rejected: card requires the single static heart); a persistent
   heart (rejected: card forbids persistent changes). **Decided-by:**
-  coding-agent. **Status:** Proposed in PR #13
+  coding-agent. **Status:** Accepted in PR #13
+
+- **Context:** WC-SEC-3: the sandbox has no raw HTTP egress (curl/DNS
+  blocked) and the available web tools refuse non-HTML bodies, so the
+  live `content.enc` could not be fetched byte-for-byte and no browser
+  was available for in-page dummy login attempts.
+  **Decision:** live-bundle integrity is verified through the
+  deployed-artifact chain (successful "Deploy to GitHub Pages" run on
+  the exact base head `c9f5f702` + `dist/content.enc` byte-identical to
+  the committed `public/content.enc` + blob hash/size match), and the
+  login-gate no-oracle check is executed by running the app's exact
+  derivation/decrypt path in Node webcrypto against the live-identical
+  bundle with wrong name / wrong password / both wrong / dummy pair.
+  Method limitations are recorded as Info notes in the WC-SEC-3 section
+  of docs/security-review.md.
+  **Alternatives considered:** skipping the live checks (rejected: the
+  card makes them the core of SEC-3); guessing HTTP statuses from
+  unreadable fetch results (rejected: unverifiable).
+  **Decided-by:** coding-agent. **Status:** Proposed in PR #14
